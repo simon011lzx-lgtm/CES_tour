@@ -8,34 +8,37 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="展会随身册">
-<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eceff3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1017" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.png"><meta name="hosted" content="1"><link rel="apple-touch-icon" href="icon.png">
 <title>展会随身册 · 1/6–1/7</title>
-<style>:root{
-  --bg:#f4f4f6;--sheet:#f4f4f6;--card:#fff;--ink:#16171a;--ink2:#5b5e66;--line:rgba(20,22,30,.1);--fill:rgba(20,22,30,.06);--fill2:rgba(20,22,30,.1);
-  --solid:#16171a;--onsolid:#fff;--chrome:rgba(248,248,250,.8);--shadow:0 12px 40px rgba(0,0,0,.18);
-  --med:#1c6b3c;--med-b:#dcf2e1;--tech:#1a5296;--tech-b:#dceafa;--inv:#8a4b00;--inv-b:#ffeac2;--warn:#a81f17;--warn-b:#fde4e1;--live:#1c6b3c;
+<style>/* 三级明度：--bg 背景 < --card 卡片 < --sheet 弹层（弹层里的卡片再亮一级）
+   --acc 只给：当前选中、正在进行、我的位置、主要按钮 */
+:root{
+  --bg:#eceff3;--sheet:rgba(236,239,243,.94);--sheets:#eceff3;--card:#fff;--ink:#0f141b;--ink2:#505965;--line:rgba(15,25,45,.1);--fill:rgba(15,30,60,.07);--fill2:rgba(15,30,60,.16);
+  --solid:#0f141b;--onsolid:#fff;--acc:#0055f0;--onacc:#fff;--thumb:#fff;--chrome:rgba(236,239,243,.84);--shadow:0 12px 40px rgba(10,20,40,.2);
+  --med:#0c6a47;--med-b:#d9f1e6;--tech:#5a3da6;--tech-b:#e9e4f8;--inv:#7f4a00;--inv-b:#faeaca;--warn:#ad1c1c;--warn-b:#fce3e2;--live:var(--acc);
   --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
   font:100%/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC",system-ui,"Microsoft YaHei",sans-serif;
   color-scheme:light dark;
 }
 @media(prefers-color-scheme:dark){:root{
-  --bg:#000;--sheet:#141518;--card:#1b1c1f;--ink:#f3f3f5;--ink2:#a6a9b2;--line:rgba(255,255,255,.13);--fill:rgba(255,255,255,.1);--fill2:rgba(255,255,255,.17);
-  --solid:#f3f3f5;--onsolid:#111;--chrome:rgba(24,25,28,.8);--shadow:0 12px 40px rgba(0,0,0,.6);
-  --med:#8fdca8;--med-b:#173b25;--tech:#9cc8fa;--tech-b:#17324f;--inv:#fbc56b;--inv-b:#452e08;--warn:#ffa79f;--warn-b:#51201c;--live:#8fdca8;
-}}
+  --bg:#0c1017;--sheet:rgba(27,34,46,.94);--sheets:#1b222e;--card:#171e29;--ink:#eef2f8;--ink2:#a3adbd;--line:rgba(200,220,255,.12);--fill:rgba(190,212,255,.1);--fill2:rgba(190,212,255,.2);
+  --solid:#e6ebf3;--onsolid:#0c1017;--acc:#6aa5ff;--onacc:#07142c;--thumb:#2a3549;--chrome:rgba(12,16,23,.84);--shadow:0 12px 40px rgba(0,0,0,.5);
+  --med:#7fdcb0;--med-b:#11382a;--tech:#c3b1ff;--tech-b:#2d2650;--inv:#f3c777;--inv-b:#3f2d0d;--warn:#ffa8a3;--warn-b:#4c1f22;
+}.sheet{--card:#273141}}
+*,::before,::after{box-sizing:border-box}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overscroll-behavior:none}
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;touch-action:manipulation}
 h1,h2,h3,p,dl,dd,dt,ul{margin:0;padding:0}
-ul{list-style:none}
+ul,ol{list-style:none;margin:0;padding:0}
 [hidden]{display:none!important}
 svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
-:focus-visible{outline:3px solid var(--tech);outline-offset:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .nojs{position:fixed;inset:0;z-index:99;background:#fff;color:#111;padding:80px 28px;font-size:18px}
 
 #app,#layers{position:fixed;left:0;right:0;top:0;height:100%;max-width:35rem;margin:0 auto}
@@ -56,7 +59,6 @@ h1{font-size:1.875rem;line-height:1.15;letter-spacing:-.02em;font-weight:700}
 .seg button{min-height:2.75rem;padding:0 .25rem;text-align:center;font-size:1rem;font-weight:500;color:var(--ink2);position:relative;z-index:1;border-radius:.6875rem;line-height:1.2}
 .seg button[aria-pressed=true]{color:var(--ink);font-weight:650}
 .seg i{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));transform:translateX(calc(100%*var(--i)));background:var(--card);border-radius:.6875rem;box-shadow:0 1px 4px rgba(0,0,0,.12);transition:transform .32s cubic-bezier(.22,.9,.3,1)}
-@media(prefers-color-scheme:dark){.seg i{background:#45474d}}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .chip{min-height:2.75rem;padding:.25rem .875rem;border-radius:1.375rem;background:var(--fill);font-size:1rem;display:inline-flex;align-items:center;gap:.375rem;line-height:1.25;transition:transform .12s ease-out}
 .chip[aria-pressed=true]{background:var(--solid);color:var(--onsolid);font-weight:600}
@@ -141,7 +143,6 @@ details[open]>summary svg{transform:rotate(90deg)}
 .scrim{position:absolute;inset:0;background:#000;opacity:0}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 1.5rem);display:flex;flex-direction:column;background:var(--sheet);border-radius:1.375rem 1.375rem 0 0;box-shadow:var(--shadow);transform:translateY(100%)}
 .sheet::after{content:"";position:absolute;top:100%;left:0;right:0;height:60vh;background:var(--sheet)}
-@media(prefers-color-scheme:dark){.sheet{--card:#232529}}
 .grab{flex:none;touch-action:none;padding:.5rem .5rem .25rem 1.125rem;display:flex;align-items:center;gap:.5rem;position:relative;cursor:grab;user-select:none;-webkit-user-select:none}
 .grab::before{content:"";position:absolute;top:.4rem;left:50%;width:2.25rem;height:.3125rem;margin-left:-1.125rem;border-radius:3px;background:var(--fill2)}
 .grab h2{flex:1;font-size:1.0625rem;font-weight:650;padding-top:.5rem;min-width:0;color:var(--ink2)}
@@ -237,6 +238,110 @@ h2.big{font-size:1.25rem;letter-spacing:-.012em;margin:1.5rem 0 .25rem}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.card,.btn,.chip,.star{transform:none!important}#toast,.sheet,.full,.scrim{transition:opacity .18s!important}}
 @media(prefers-reduced-transparency:reduce){#chrome{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-contrast:more){:root{--ink2:var(--ink);--line:currentColor}#chrome{background:var(--card);border-top:1px solid}}
+
+/* ============ 精密仪表 ============ */
+.when,.loc b,.read b,.tt,.no,.st,.seg,.k{font-variant-numeric:tabular-nums}
+h1{font-size:2rem;letter-spacing:-.028em}
+.title{font-size:1.75rem;line-height:1.2;letter-spacing:-.022em}
+.seg i{background:var(--thumb)}
+.seg button[aria-pressed=true],.tabs button[aria-current=page]{color:var(--acc)}
+.chip[aria-pressed=true],.btn.solid,.filterbtn b,.lctl [data-lm=head][aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.stick::before{background:var(--chrome);opacity:1;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.sheet{-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}.sheet::after{background:var(--sheets)}
+body:has(.layer:not(.closing)) :is(#chrome,.stick::before){-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(.layer:not(.closing)) #chrome{background:var(--bg)}
+.btn.on{color:var(--acc)}.star.on{color:var(--acc)}
+
+/* 读数 */
+.read{display:flex;gap:1.75rem;flex-wrap:wrap;padding:.875rem 0 .25rem}
+.read span{display:block;font-size:.9375rem;color:var(--ink2);line-height:1.35}
+.read b{display:block;font-size:1.625rem;line-height:1.2;font-weight:650;letter-spacing:-.02em}
+
+/* 时间轴：左边时间，中间刻度，右边内容 */
+.tl{display:grid;grid-template-columns:3.5rem minmax(0,1fr);column-gap:1.625rem;position:relative;padding-bottom:1.125rem}
+.tl::before{content:"";position:absolute;left:4.25rem;top:1.125rem;bottom:-1.125rem;width:2px;background:var(--fill2)}
+.tl:last-child::before{display:none}
+.tl::after{content:"";position:absolute;left:calc(4.25rem + 1px);top:1.125rem;width:.75rem;height:.75rem;margin:-.375rem;border-radius:50%;background:var(--ink);box-shadow:0 0 0 .25rem var(--bg)}
+.tl.way::after{width:.625rem;height:.625rem;margin:-.3125rem;background:var(--bg);border:2px solid var(--ink2)}
+.tt{padding-top:.3125rem;text-align:right}
+.tt b{display:block;font-size:1.25rem;line-height:1.3;font-weight:700;letter-spacing:-.02em}
+.tt span{display:block;font-size:1rem;line-height:1.3;color:var(--ink2)}
+.way .tt b{font-weight:500;color:var(--ink2)}
+.tc>p{padding:.4375rem 0 0;font-size:1rem;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
+.tc>.st{padding-top:.375rem;margin:0}.tc>.st~p{padding-top:.125rem}.tc>.bar{margin:.5rem 0}.way .tc{padding-left:.25rem}
+::placeholder{color:var(--ink2);opacity:1}
+.tl .card{margin:0;content-visibility:visible}
+.tl .main{padding:.875rem}
+.tl .star{position:absolute;right:0;top:0;height:3.25rem}.tl .star~*,.tl .card:has(.star) .t1{padding-right:2.375rem}
+.tl .card:has(.star) .st+.t1,.tl .card:has(.star) .bar+.t1{padding-right:0}.tl .card:has(.star) .st{padding-right:2.375rem}
+.st{display:flex;flex-wrap:wrap;gap:0 .625rem;font-size:1rem;line-height:1.4;font-weight:700;margin-bottom:.375rem}
+.st>span{font-weight:600}
+.now .st,.now .tt b{color:var(--acc)}
+.bar{display:block;height:.25rem;border-radius:.125rem;background:var(--fill2);overflow:hidden;margin:0 0 .75rem}
+.bar i{display:block;height:100%;background:var(--acc);transform-origin:0 0}
+.tl.now:is(.tl)::after{width:1rem;height:1rem;margin:-.5rem;background:var(--acc);border:0}
+.tl.past{--ink:var(--ink2);color:var(--ink2)}.tl.past:not(.way)::after{background:var(--ink2)}.tl.past .tt b{font-weight:500}
+.tl.past .card{background:none;box-shadow:inset 0 0 0 1px var(--line)}.tl.past .tag{background:var(--fill);color:var(--ink2)}
+.past .t1,.past .go b{font-weight:500}
+
+/* 展位号：像现场指示牌一样的编号 */
+.booths .go{position:relative;flex-wrap:wrap;padding-right:1.75rem!important}.booths .go>span:not(.no){flex:1 1 6.5rem}.booths .go svg{position:absolute;right:0;top:50%;margin-top:-.625rem}
+.booths .go{gap:.75rem;min-height:3.5rem;border-top:0;padding:.375rem 0}
+.booths .go>.no{flex:none;min-width:4rem;text-align:center;font-size:1.125rem;line-height:1.2;font-weight:700;padding:.375rem .4375rem;border-radius:.4375rem;background:var(--fill)}
+.where .nos{display:flex;flex-wrap:wrap;gap:.5rem;padding:.25rem 0 .125rem}
+.where .nos b{font-size:1.0625rem}
+.where .nos .no{font-size:3rem;line-height:1;font-weight:700;letter-spacing:-.025em;padding:.5rem .875rem .5625rem;border-radius:.75rem;background:var(--solid);color:var(--onsolid)}
+.where .nos.many .no{font-size:1.125rem;line-height:1.2;letter-spacing:0;padding:.375rem .5625rem;border-radius:.4375rem;background:var(--fill);color:var(--ink)}
+.where .nos:not(.many) b:not(.no){font-size:1.5rem;line-height:1.25;letter-spacing:-.01em}
+.where .nos.many b:not(.no){flex-basis:100%}
+.where>*{border-top:0!important;padding-top:.75rem!important}.where>*+*{padding-top:.25rem!important}
+.where .go b{font-size:1.1875rem}
+.spec{padding:.4375rem 1rem}
+.spec>div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);column-gap:.75rem;align-items:baseline;border-top:0;min-height:0;padding:.4375rem 0}
+.spec dt{font-size:1rem}
+@media(prefers-reduced-transparency:reduce){.sheet,.stick::before{-webkit-backdrop-filter:none;backdrop-filter:none}.sheet{background:var(--sheets)}.stick::before{background:var(--bg)}}
+@media(prefers-contrast:more){.sheet{background:var(--sheets)}.card,.box,.no{box-shadow:inset 0 0 0 1px var(--ink)}}
+
+/* 图标：同一粗细，不随图标大小变 */
+svg,.tag svg,.grab .icon svg,.tabs button[aria-current=page] svg{stroke-width:1.75px}
+symbol *{vector-effect:non-scaling-stroke}
+
+/* 活动卡：先时间，再标题和地点 */
+.card .when{font-size:1rem;font-weight:500;color:var(--ink2);line-height:1.3;margin-bottom:.25rem}
+.card .when b{font-size:1.375rem;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.tag.warn{font-size:.9375rem;font-weight:700;padding:.1875rem .5625rem}
+.tag.warn svg{width:1rem;height:1rem}
+.day{font-size:1.0625rem}.day .clock{display:block;font-size:2.25rem;line-height:1.15;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+
+/* 公司卡：编号牌 + 场馆 */
+.loc:has(.no){display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .625rem;margin-top:.5rem}
+.loc .no{font-size:1.125rem;line-height:1.25;font-weight:700;padding:.25rem .5rem;border-radius:.4375rem;background:var(--fill)}
+.loc i{position:absolute;opacity:0;pointer-events:none}
+.sec{font-size:1.125rem;letter-spacing:-.012em;margin-top:1.375rem}
+.count{font-variant-numeric:tabular-nums}
+
+/* 地图：场馆标记、路线和我的位置同一套 */
+strong{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.nextup{border-radius:1.125rem}.nextup .k strong{font-size:1.25rem;letter-spacing:-.02em}
+.nextup .round{background:var(--acc);color:var(--onacc)}
+.pin span{background:var(--card);color:var(--ink);font-weight:700;border-radius:.5rem;box-shadow:0 0 0 1px var(--fill2),0 2px 8px rgba(10,20,40,.22)}
+.pin i{border-top-color:var(--card);position:relative}
+.pin.nxt span{background:var(--solid);color:var(--onsolid)}.pin.nxt i{border-top-color:var(--solid)}
+.me .acc,.me .cone{color:var(--acc)}
+.me .acc{background:none;border:1.5px solid currentColor;opacity:.75}
+.me .acc::before{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;opacity:.16}
+.me .dot{background:#0055f0}
+.me .cone{background:conic-gradient(from -30deg,currentColor 60deg,transparent 60deg);opacity:.5}
+.lctl button{border-radius:1rem;box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(10,20,40,.18)}
+.lctl [data-lm=me][aria-pressed=true]{color:var(--acc)}
+.round,.mapctl button{border-radius:1rem}
+.lstage .maplibregl-ctrl-attrib{background:var(--card)}
+.prow b{font-size:1.0625rem}.prow .k strong{font-size:1rem}
+.box>.prow{min-height:4rem}
+@media(prefers-color-scheme:dark){.pin:not(.nxt),.lctl{--card:#2a3549}}
+.btn.on{color:inherit}.btn.on svg{color:var(--acc)}
+.acts{flex-wrap:wrap}.acts .btn{flex:1 1 auto}
+.chip[aria-pressed=true] small{opacity:1}
 </style>
 </head>
 <body>
@@ -263,13 +368,13 @@ h2.big{font-size:1.25rem;letter-spacing:-.012em;margin:1.5rem 0 .25rem}
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
 <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M8.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.500"/></symbol>
-<symbol id="i-events" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.500 3.500v4"/></symbol>
-<symbol id="i-companies" viewBox="0 0 24 24"><path d="M5 20V6.500A1.500 1.500 0 0 1 6.500 5h7A1.500 1.500 0 0 1 15 6.500V20M15 10h2.500a1.500 1.500 0 0 1 1.500 1.500V20M3 20h18M8.500 9h3M8.500 12.500h3M8.500 16h3"/></symbol>
+<symbol id="i-events" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.500 3.500v4"/></symbol>
+<symbol id="i-companies" viewBox="0 0 24 24"><path d="M5 20V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V20M15 10h2a2 2 0 0 1 2 2V20M3 20h18M8.500 9h3M8.500 12.500h3M8.500 16h3"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2-6-2ZM9 5v12M15 7v12"/></symbol>
 <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 19.500V13a3.500 3.500 0 0 1 3.500-3.500H19M14.500 5l4.500 4.500-4.500 4.500"/></symbol>
 <symbol id="i-loc" viewBox="0 0 24 24"><path d="M20 4 4 10.800l7 2.200 2.200 7L20 4Z"/></symbol>
 <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2 5-5 2 2-5 5-2Z"/></symbol>
-<symbol id="i-saved" viewBox="0 0 24 24"><path d="M7 4.500h10a1 1 0 0 1 1 1V20l-6-4.200L6 20V5.500a1 1 0 0 1 1-1Z"/></symbol>
+<symbol id="i-saved" viewBox="0 0 24 24"><path d="M8 4.500h8a2 2 0 0 1 2 2V20l-6-4.200L6 20V6.500a2 2 0 0 1 2-2Z"/></symbol>
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
@@ -631,7 +736,7 @@ function openSheet(o) {
   const draw = () => { const t = body.scrollTop; body.innerHTML = o.body(); acts.innerHTML = o.acts ? o.acts() : ''; acts.hidden = !o.acts; body.scrollTop = t; };
   draw();
   let H = sheet.offsetHeight, gone = false;
-  const sp = new Spring(H, y => { if (!calm.matches || dragging) sheet.style.transform = `translateY(${y < 0 ? 0 : y}px)`; if (y < 0) sheet.style.transform = `translateY(${y}px)`; scrim.style.opacity = Math.max(0, Math.min(1, 1 - y / H)) * .42; });
+  const sp = new Spring(H, y => { if (!calm.matches || dragging || y === 0) sheet.style.transform = `translateY(${y < 0 ? 0 : y}px)`; if (y < 0) sheet.style.transform = `translateY(${y}px)`; scrim.style.opacity = Math.max(0, Math.min(1, 1 - y / H)) * .42; });
   const layer = { el, draw, close };
   function remove() { if (gone) return; gone = true; sp.stop(); el.remove(); }
   function close(fromPop, v) {
@@ -699,12 +804,12 @@ function evCard(e, o) {
   o = o || {}; const place = [e.venue, e.room].filter(Boolean).join(' · ');
   const c = o.clash ? clash(e) : [];
   return `<article class="card ${o.cls || ''}"><button class="main" data-open="${esc(e.ref)}">
-<span class="when">${o.day ? esc(D.days[e.day].label) + ' ' : ''}${hm(e.s)}–${hm(e.e)}${o.state ? ` <em>${esc(o.state)}</em>` : ''}</span><span class="t1">${esc(e.zh)}</span><span class="t2 en" lang="en">${esc(e.en)}</span>
-<span class="loc">${esc(place)}</span><span class="tags">${tag(e.cat, CATC[e.cat])}${priTag(e.pri)}${e.key ? '' : tag(e.type)}${condTag(e.cond)}${paidTag(e)}${o.opt ? tag('可选') : ''}</span>${o.tip ? `<span class="note">${esc(o.tip)}</span>` : ''}
+${o.tl ? o.st + (o.tl.s !== e.s || o.tl.e !== e.e ? `<span class="when">活动时间 ${hm(e.s)}–${hm(e.e)}</span>` : '') : `<span class="when">${o.day ? esc(D.days[e.day].label) + ' ' : ''}<b>${hm(e.s)}</b>–${hm(e.e)}${o.state ? ` <em>${esc(o.state)}</em>` : ''}</span>`}<span class="t1">${esc(e.zh)}</span><span class="t2 en" lang="en">${esc(e.en)}</span>
+<span class="loc">${esc(place)}</span><span class="tags">${condTag(e.cond)}${paidTag(e)}${tag(e.cat, CATC[e.cat])}${priTag(e.pri)}${e.key ? '' : tag(e.type)}${o.opt ? tag('可选') : ''}</span>${o.tip ? `<span class="note">${esc(o.tip)}</span>` : ''}
 ${c.length ? `<span class="cardwarn">${ico('warn')}<span>时间冲突：${c.map(x => `${hm(x.s)}–${hm(x.e)} ${esc(x.zh)}`).join('；')}</span></span>` : ''}</button>${star(e)}</article>`;
 }
 function boothText(c) { return c.key ? c.kbooth : (c.booths.length > 3 ? c.booths.slice(0, 2).join('; ') + ` 等 ${c.booths.length} 处` : c.booth); }
-function placeLine(c) { return c.booth === c.venue ? esc(c.venue) : `<b>${esc(boothText(c))}</b> · ${esc(c.venue)}`; }
+function placeLine(c) { return c.booth === c.venue ? esc(c.venue) : `<b class="no">${esc(boothText(c))}</b><i> · </i>${esc(c.venue)}`; }
 function coCard(c) {
   const n = note(c);
   return `<article class="card"><button class="main" data-open="${esc(c.ref)}"><span class="t1">${esc(c.title)}</span><span class="t2">${c.key ? esc(c.where) + ' · ' + esc(c.field) : '登记于' + esc(c.reg)}</span>
@@ -726,21 +831,27 @@ const T2 = s => { const a = s.split(':'); return +a[0] * 60 + +a[1]; };
 const PLAN = (D.plan || []).map(p => ({ day: D.days.findIndex(d => d.label === p.day), theme: p.theme, items: p.items.map(x => Object.assign({}, x, { s: T2(x.s), e: T2(x.e), ev: x.id && BY.get('e:' + x.id), cos: (x.names || []).map(n => BY.get('c:' + n)) })) }));
 const planRefs = p => [].concat(...p.items.filter(x => !x.opt).map(x => x.ev ? [x.ev] : x.cos));
 const curPlan = () => PLAN.find(x => x.day === S.pday);
+const mins = n => n < 60 ? n + ' 分钟' : Math.floor(n / 60) + ' 小时' + (n % 60 ? ' ' + n % 60 + ' 分钟' : '');
 function vPlan() {
   const n = vegas(), now = n.min, live = liveDay() === S.pday, d = D.days[S.pday], hours = HOURS.find(x => d.label.indexOf(x[0]) === 0), p = curPlan();
-  const top = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住。</span></div>` : ''}<div class="head"><h1>推荐行程</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('pday', D.days.map((x, i) => [String(i), x.label]), String(S.pday))}</div>
-<div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>${hours && hours[2] ? `<p class="sub">${esc(hours[2])}</p>` : ''}`;
+  const top = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住。</span></div>` : ''}<div class="head"><h1>推荐行程</h1></div><div class="stick">${seg('pday', D.days.map((x, i) => [String(i), x.label]), String(S.pday))}</div>
+<div class="read"><div><span>拉斯维加斯 ${n.m}/${n.d}</span><b>${hm(n.min)}</b></div><div><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div></div>${hours && hours[2] ? `<p class="sub">${esc(hours[2])}</p>` : ''}`;
   if (!p) return top + empty('这一天没有推荐行程') + foot();
   const nextI = live ? p.items.findIndex(x => x.s > now) : -1, refs = planRefs(p), all = refs.every(isFav);
   let h = top + `<p class="lead" style="margin-top:.75rem;font-weight:600">${esc(p.theme)}</p><p class="sub">按 Excel 里标为“优先”的场次和公司整理的建议，路上时间是估算，请以现场为准。</p>
 <div class="row" style="margin:.625rem 0 1rem"><button class="chip" data-act="plan-fav"${all ? ' disabled' : ''}>${ico(all ? 'check' : 'saved')}${all ? '已全部收藏' : '全部收藏'}</button><button class="chip" data-act="plan-copy">复制成文字</button></div>`;
+  h += '<ol class="tline">';
   p.items.forEach((x, i) => {
-    const on = live && x.s <= now && now < x.e, st = on ? '正在进行' : i === nextI ? '下一项' : '', cls = on ? 'now' : live && x.e <= now ? 'past' : '';
-    if (x.ev) h += evCard(x.ev, { cls, state: st, opt: x.opt, tip: x.note });
-    else if (x.t === 'co') h += `<article class="card booths ${cls}"><div class="main"><span class="when">${hm(x.s)}–${hm(x.e)}${st ? ` <em>${st}</em>` : ''}</span><span class="t1">看展：${esc(x.at)}</span>${x.note ? `<span class="t2">${esc(x.note)}</span>` : ''}
-${x.cos.map(c => `<button class="go" data-open="${esc(c.ref)}"><span><b>${esc(c.title)}</b><span class="k">${esc(c.booths[0])} · ${esc(c.field)}</span></span>${ico('chev')}</button>`).join('')}</div></article>`;
-    else h += `<div class="leg ${cls}"><b>${hm(x.s)}–${hm(x.e)}${st ? ` <em>${st}</em>` : ''}</b><span>${esc(x.text)}</span></div>`;
+    const on = live && x.s <= now && now < x.e, cls = on ? 'now' : live && x.e <= now ? 'past' : i === nextI ? 'next' : '', stop = x.ev || x.t === 'co';
+    const st = on ? `<span class="st">正在进行<span>还剩 ${mins(x.e - now)}</span></span><span class="bar"><i style="transform:scaleX(${((now - x.s) / (x.e - x.s)).toFixed(3)})"></i></span>` : i === nextI ? `<span class="st">下一项<span>还有 ${mins(x.s - now)}</span></span>` : '';
+    h += `<li class="tl ${stop ? '' : 'way '}${cls}"><div class="tt"><b>${hm(x.s)}</b><span>${hm(x.e)}</span></div><div class="tc">`;
+    if (x.ev) h += evCard(x.ev, { tl: x, st, opt: x.opt, tip: x.note });
+    else if (x.t === 'co') h += `<article class="card booths"><div class="main">${st}<span class="t1">看展：${esc(x.at)}</span>${x.note ? `<span class="t2">${esc(x.note)}</span>` : ''}
+${x.cos.map(c => `<button class="go" data-open="${esc(c.ref)}"><span class="no">${esc(c.booths[0])}</span><span><b>${esc(c.title)}</b><span class="k">${esc(c.field)}</span></span>${ico('chev')}</button>`).join('')}</div></article>`;
+    else h += `${st}<p>${esc(x.text)}</p>`;
+    h += '</div></li>';
   });
+  h += '</ol>';
   return h + foot();
 }
 function planText() {
@@ -878,16 +989,16 @@ function evBody(e) {
 ${e.cond ? `<div class="alert ${STRONG.includes(e.cond) ? '' : 'calm'}">${ico('lock')}<span><b>参加条件：${esc(e.cond)}</b></span></div>` : ''}
 ${e.paid ? `<div class="alert">${ico('lock')}<span><b>需另购票</b><br>${esc(FIX.paidNote)}</span></div>` : ''}
 ${mine.length ? `<div class="alert">${ico('warn')}<span><b>和你收藏的场次冲突</b><br>${mine.map(x => `${mt(x)} 与“${esc(x.zh)}”重叠`).join('<br>')}</span></div>` : ''}
-<dl class="box"><div><dt>时间（拉斯维加斯）</dt><dd><b>${esc(D.days[e.day].label)} ${hm(e.s)}–${hm(e.e)}</b></dd></div>${venueRow(e, e.venue)}${kv('房间', e.room)}${/Halls A-D/.test(e.room) ? kv('楼层提示', FIX.hallNote) : ''}</dl>
+<dl class="box where"><div><dt>时间（拉斯维加斯）</dt><dd><b class="day">${esc(D.days[e.day].label)} <span class="clock">${hm(e.s)}–${hm(e.e)}</span></b></dd></div>${venueRow(e, e.venue)}${kv('房间', e.room)}${/Halls A-D/.test(e.room) ? kv('楼层提示', FIX.hallNote) : ''}</dl>
 ${e.why ? `<dl class="box"><div><dt>为什么值得看</dt><dd>${esc(e.why)}</dd></div></dl>` : ''}
 ${o.length ? `<h2 class="sec">同一时间的优先场次</h2><p class="sub">只看时间，没算跨场馆的路程</p><div class="box" style="margin-top:.5rem">${o.map(evLink).join('')}</div>` : ''}
-<dl class="box">${kv('类型', e.type)}${kv('系列 / 论坛', e.series)}${kv('主题', e.topic)}${kv('关注度', e.pri)}${kv('编号', e.id)}</dl>`;
+<dl class="box spec">${kv('类型', e.type)}${kv('系列 / 论坛', e.series)}${kv('主题', e.topic)}${kv('关注度', e.pri)}${kv('编号', e.id)}</dl>`;
 }
 function coBody(c) {
   return `<div class="tags" style="margin:0 0 .5rem">${tag(c.cat, CATC[c.cat])}${priTag(c.pri)}</div><h2 class="title">${esc(c.title)}</h2>${c.desc ? `<p class="lead">${esc(c.desc)}</p>` : ''}
-<dl class="box"><div><dt>展位号${c.booths.length > 1 ? `（${c.booths.length} 处）` : ''}</dt><dd><b>${c.booths.map(esc).join('；')}</b></dd></div>${c.venues.map(v => venueRow(c, v)).join('')}${c.venues.includes('Venetian Expo A-D厅') ? kv('楼层提示', FIX.hallNote) : ''}</dl>
+<dl class="box where"><div><dt>展位号${c.booths.length > 1 ? `（${c.booths.length} 处）` : ''}</dt><dd class="nos ${c.booths.length > 1 ? 'many' : ''}">${c.booths.map(b => /\d/.test(b) && b.length < (c.booths.length > 1 ? 14 : 10) ? `<b class="no">${esc(b)}</b>` : `<b>${esc(b)}</b>`).join('')}</dd></div>${c.venues.map(v => venueRow(c, v)).join('')}${c.venues.includes('Venetian Expo A-D厅') ? kv('楼层提示', FIX.hallNote) : ''}</dl>
 <label class="k" for="note">备注（只存在这台手机上）</label><textarea id="note" rows="2" maxlength="300" placeholder="例如：约了 14:00，问临床进度" data-note="${esc(c.ref)}">${esc(note(c))}</textarea>
-<dl class="box">${kv('哪里的公司', c.where)}${kv(c.key ? '总部说明' : '场馆说明', c.fix)}${kv('细分领域', c.field)}${kv('官方登记名称', c.name)}${kv('登记国家/地区', c.reg)}${kv('行业类别', c.ind)}${kv('关注度', c.pri)}${kv('序号', c.id)}</dl>`;
+<dl class="box spec">${kv('哪里的公司', c.where)}${kv(c.key ? '总部说明' : '场馆说明', c.fix)}${kv('细分领域', c.field)}${kv('官方登记名称', c.name)}${kv('登记国家/地区', c.reg)}${kv('行业类别', c.ind)}${kv('关注度', c.pri)}${kv('序号', c.id)}</dl>`;
 }
 const goBtn = o => { const p = placesOf(o); return p.length === 1 ? goLink(p[0], 'btn') : p.length ? `<button class="btn" data-gosheet="${esc(o.ref)}">${ico('go')}带我去</button>` : ''; };
 function openDetail(ref) {
@@ -906,9 +1017,10 @@ document.addEventListener('input', e => {
 function showFind() { const v = $('#v-map'), f = $('.find'); if (f) v.scrollTop += f.getBoundingClientRect().top - v.getBoundingClientRect().top - 8; }
 document.addEventListener('focusin', e => { if (e.target.id === 'bq') { showFind(); setTimeout(() => { scrollTo(0, 0); showFind(); }, 350); } });
 document.addEventListener('visibilitychange', () => { flushNote(); if (!document.hidden) tick(true); }); addEventListener('pagehide', flushNote);
+const pop = el => { if (el && el.animate) el.animate(calm.matches ? [{ opacity: .3 }, { opacity: 1 }] : [{ transform: 'scale(.7)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(.22,.9,.3,1)' }); };
 function toggleFav(ref) {
   const o = BY.get(ref), on = !store.fav[ref]; if (on) store.fav[ref] = 1; else delete store.fav[ref]; save();
-  $$('[data-fav]').forEach(b => { if (b.dataset.fav === ref) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.classList.contains('btn')) b.innerHTML = ico('saved') + (on ? '已收藏' : '收藏'); } });
+  $$('[data-fav]').forEach(b => { if (b.dataset.fav === ref) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.classList.contains('btn')) b.innerHTML = ico('saved') + (on ? '已收藏' : '收藏'); if (on) pop($('svg', b)); } });
   const c = on && o.kind === 'e' ? clash(o) : [];
   if (c.length) toast(`已收藏，但和另外 ${c.length} 场时间冲突`); else if (!canSave) toast('已收藏，但这个浏览器不能保存'); else if (on) toast('已收藏'); else toast('已取消收藏', '撤销', () => { toggleFav(ref); });
   stack.forEach(l => { if ((l.ref && l.ref[0] === 'e') || l.place) l.draw(); }); if (S.tab === 'saved' || S.tab === 'plan') refresh();
@@ -1055,13 +1167,13 @@ const LM = {
     const box = $('#lmap'); this.fail = ''; this.ok = false; this.cover('<p>正在加载地图…</p>');
     try {
       if (!window.maplibregl) { const s = document.createElement('script'); s.textContent = $('#mapjs').textContent; document.head.appendChild(s); const c = document.createElement('style'); c.textContent = $('#mapcss').textContent; document.head.insertBefore(c, document.head.firstChild); }
-      const dark = matchMedia('(prefers-color-scheme:dark)'), style = () => 'https://tiles.openfreemap.org/styles/' + (dark.matches ? 'fiord' : 'liberty');
-      const m = this.map = new maplibregl.Map({ container: box, style: style(), bounds: this.box(PLACES), fitBoundsOptions: { padding: 44 }, minZoom: 1, maxZoom: 19, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false, localIdeographFontFamily: 'sans-serif' });
+      const dark = matchMedia('(prefers-color-scheme:dark)'), paint = () => this.paint(this.map, dark.matches);
+      const m = this.map = new maplibregl.Map({ container: box, style: 'https://tiles.openfreemap.org/styles/liberty', bounds: this.box(PLACES), fitBoundsOptions: { padding: 44 }, minZoom: 1, maxZoom: 19, dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: false, localIdeographFontFamily: 'sans-serif' });
       m.addControl(new maplibregl.AttributionControl({ compact: false })); m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
-      if (!this.dk) { this.dk = 1; dark.addEventListener('change', () => { if (this.map) this.map.setStyle(style()); }); }
+      if (!this.dk) { this.dk = 1; dark.addEventListener('change', () => { if (this.map && this.map.isStyleLoaded()) paint(); else if (this.map) this.map.once('idle', paint); }); }
       m.on('load', () => { if (m !== this.map) return; clearTimeout(this.lt); this.ok = true; this.cover(''); });
       // 只留街道和建筑：去掉商店等标注和立体楼，场馆更好认
-      m.on('style.load', () => { m.getStyle().layers.forEach(l => { if (/^poi_r|building-3d/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none'); }); if (m.getLayer('building')) m.setLayerZoomRange('building', 13, 24); });
+      m.on('style.load', () => { m.getStyle().layers.forEach(l => { if (/^poi_r|building-3d/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none'); }); if (m.getLayer('building')) m.setLayerZoomRange('building', 13, 24); this.paint(m, dark.matches); });
       m.on('error', () => { if (m === this.map && !this.ok && !m.isStyleLoaded()) this.broken(); });
       this.lt = setTimeout(() => { if (m === this.map && !this.ok) this.broken(); }, 15000);
       const hand = e => { if (e.originalEvent) { this.follow = false; this.btns(); } }; m.on('dragstart', hand); m.on('zoomstart', hand);
@@ -1069,6 +1181,19 @@ const LM = {
       this.mk.clear(); PLACES.forEach(p => { const el = document.createElement('button'); el.type = 'button'; el.className = 'pin'; el.dataset.pin = p.id; el.innerHTML = '<span></span><i></i>'; this.mk.set(p.id, { el, mk: new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(m) }); });
       this.me = null; if (this.pos) this.put(this.pos, true); this.layout();
     } catch (e) { this.broken(); }
+  },
+  // 底图换成和网页同一套冷灰 / 石墨色，道路和路名保持清楚
+  paint(m, dark) {
+    const c = dark ? { bg: '#141b27', res: '#171f2c', green: '#173029', water: '#12304f', build: '#273246', edge: '#3a4962', small: '#435270', big: '#5c6f91', high: '#7389ad', side: '#0f1520', path: '#36435a', rail: '#36435a', text: '#dbe3ef', halo: '#0f1520', wt: '#9cc3ee' }
+      : { bg: '#e9edf2', res: '#e4e9ef', green: '#d3e3d9', water: '#b4cde8', build: '#d5dce6', edge: '#bac4d2', small: '#ffffff', big: '#ffffff', high: '#c3d0e2', side: '#aeb9c8', path: '#ffffff', rail: '#b3bdca', text: '#2f3946', halo: '#f6f8fa', wt: '#2f5d92' };
+    m.getStyle().layers.forEach(l => {
+      const id = l.id, s = l['source-layer'] || '', set = (k, v) => m.setPaintProperty(id, k, v);
+      if (l.type === 'raster' || (l.paint && l.paint['fill-pattern'])) m.setLayoutProperty(id, 'visibility', 'none');
+      else if (l.type === 'background') set('background-color', c.bg);
+      else if (l.type === 'fill') { const v = s === 'building' ? c.build : s === 'water' ? c.water : s === 'park' || /wood|grass|pitch|track|cemetery/.test(id) ? c.green : c.res; set('fill-color', v); if (s === 'building') set('fill-outline-color', c.edge); else if (s === 'park') set('fill-outline-color', v); }
+      else if (l.type === 'line') set('line-color', s === 'waterway' ? c.water : s === 'park' ? c.green : s === 'boundary' ? c.rail : s === 'aeroway' ? c.edge : /casing/.test(id) ? c.side : /rail/.test(id) ? c.rail : /path/.test(id) ? c.path : /motorway/.test(id) ? c.high : /primary|secondary|_link/.test(id) ? c.big : c.small);
+      else if (l.type === 'symbol' && l.layout && l.layout['text-field'] && !/shield/.test(id)) { set('text-color', /water/.test(id) ? c.wt : c.text); set('text-halo-color', c.halo); set('text-halo-width', 1.5); }
+    });
   },
   broken() { clearTimeout(this.lt); const m = this.map; this.map = null; this.me = null; this.mk.clear(); this.fail = 1; try { if (m) m.remove(); } catch (e) {} this.cover(`<p><b>地图没加载出来</b><br>下面的场馆列表和“带我去”照常能用。</p><button class="btn solid" data-lm="retry">重试</button>`); this.btns(); },
   cover(h) { const c = $('#lcover'); if (c) { c.innerHTML = h; c.hidden = !h; } },
@@ -1095,7 +1220,7 @@ const LM = {
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
   },
   unwatch() { if (this.wid != null) { navigator.geolocation.clearWatch(this.wid); this.wid = null; } },
-  got(p) { const first = !this.pos; this.pos = p; this.stale = false; this.far = metres(p, HOME) > FAR; this.st = 'on'; this.put(p, first); if (this.far) this.follow = false; if (this.follow) this.centre(first); this.draw(); },
+  got(p) { const first = !this.pos; this.pos = p; this.stale = false; this.far = metres(p, HOME) > FAR; this.st = 'on'; this.put(p, first); if (this.far) this.follow = false; if (this.follow) this.centre(first); if (first) pop($('.dot', this.me && this.me.getElement())); this.draw(); },
   set(s) { this.st = s; this.draw(); },
   centre(first) { if (this.map && this.pos) this.map.easeTo({ center: [this.pos.lng, this.pos.lat], zoom: first ? Math.max(this.map.getZoom(), this.pos.acc > 300 ? 14 : 15.5) : this.map.getZoom(), duration: calm.matches ? 0 : 600 }); },
   put(p, now) {
@@ -1133,13 +1258,13 @@ const LM = {
   draw() {
     if (!$('#live')) return; const h = this.here(), nx = this.next(), nb = $('#lnext'), st = this.st;
     if (nx) { const m = h ? metres(h, nx.p) : null, late = nx.live && m != null && walk(m) > nx.left, ride = m != null && m > 900 ? this.ride(nx.p) : '';
-      nb.innerHTML = `<div class="nextup${late ? ' late' : ''}"><button class="main" data-place="${nx.p.id}"><span class="k">${nx.live ? '行程下一项' : '行程第一项 · ' + esc(D.days[nx.day].label)} · ${hm(nx.x.s)}</span><b>${esc(nx.x.ev ? nx.x.ev.zh : '看展：' + nx.x.cos.map(c => c.title.split(' ')[0]).join('、'))}</b><span>${esc(nx.p.name)}${m == null ? '' : ` · <span class="nw">${dist(m)}，</span><span class="nw">步行估算 ${walk(m)} 分钟</span>`}</span></button>${goLink(nx.p, 'round', ico('go'))}</div>${late ? `<div class="alert">${ico('warn')}<span><b>可能会迟到</b><br>${nx.left} 分钟后开始，步行估算要 ${walk(m)} 分钟。${ride ? '可以考虑 ' + esc(ride.split('：')[0]) + '，点上面的卡片看说明。' : ''}</span></div>` : ''}`; } else nb.innerHTML = '';
+      nb.innerHTML = `<div class="nextup${late ? ' late' : ''}"><button class="main" data-place="${nx.p.id}"><span class="k">${nx.live ? '行程下一项' : '行程第一项 · ' + esc(D.days[nx.day].label)} · <strong>${hm(nx.x.s)}</strong></span><b>${esc(nx.x.ev ? nx.x.ev.zh : '看展：' + nx.x.cos.map(c => c.title.split(' ')[0]).join('、'))}</b><span>${esc(nx.p.name)}${m == null ? '' : ` · <span class="nw"><strong>${dist(m)}</strong>，</span><span class="nw">步行估算 <strong>${walk(m)} 分钟</strong></span>`}</span></button>${goLink(nx.p, 'round', ico('go'))}</div>${late ? `<div class="alert">${ico('warn')}<span><b>可能会迟到</b><br>${nx.left} 分钟后开始，步行估算要 ${walk(m)} 分钟。${ride ? '可以考虑 ' + esc(ride.split('：')[0]) + '，点上面的卡片看说明。' : ''}</span></div>` : ''}`; } else nb.innerHTML = '';
     const why = '只用来在地图上显示位置和计算距离，不保存、不上传。', retry = '<button class="btn solid" data-lm="ask">再试一次</button>';
     $('#lask').innerHTML = st === 'off' ? `<p>${why}</p><button class="btn solid" data-lm="ask">${ico('loc')}显示我的位置</button>` : st === 'wait' ? '<p>正在定位…如果手机弹出提示，请选“允许”。</p>' : st === 'denied' ? `<p><b>没有定位权限</b><br>在 iPhone 的“设置 > 隐私与安全性 > 定位服务 > Safari 网站”里允许，再回来重试。场馆列表和“带我去”不受影响。</p>${retry}` : st === 'timeout' ? `<p><b>暂时定位不到</b><br>走到窗边或室外再试。场馆列表和“带我去”不受影响。</p>${retry}` : st === 'none' ? `<p><b>这台手机现在不能定位</b><br>场馆列表和“带我去”不受影响。</p>${retry}` : '';
     $('#lask').hidden = st === 'on';
     $('#lnote').innerHTML = st !== 'on' ? '' : this.far ? `<div class="alert calm"><span><b>你现在不在拉斯维加斯</b><br>到当地后会按距离排列场馆。</span></div>` : this.pos.acc > POOR ? `<div class="alert calm"><span><b>定位误差约 ${dist(this.pos.acc)}</b><br>只能看大概方向，距离仅供参考。走到室外会更准。</span></div>` : this.stale ? '<div class="alert calm"><span>暂时收不到新的位置，显示的是上一次的位置。</span></div>' : '';
     const ps = h ? PLACES.slice().sort((a, b) => metres(h, a) - metres(h, b)) : PLACES;
-    const html = `<h2 class="big">${h ? '离我最近的场馆' : '场馆'}</h2><p class="sub">${h ? '距离是直线距离，步行时间是估算。' : ''}定位在室内可能差几十米，也分不清楼层。进馆后请看官方地图和展位号。</p><div class="box">${ps.map(p => { const m = h && metres(h, p); return `<div class="prow"><button data-place="${p.id}"><b>${esc(p.name)}</b><span class="k">${h ? `直线 ${dist(m)} · 步行估算 ${walk(m)} 分钟` : p.kind === 'center' ? '标的是建筑中心，不是入口' : p.kind === 'station' ? '以同名车站的位置为准' : '看展位号段、收藏和行程'}</span></button>${goLink(p, 'round', ico('go'))}</div>`; }).join('')}</div>`;
+    const html = `<h2 class="big">${h ? '离我最近的场馆' : '场馆'}</h2><p class="sub">${h ? '距离是直线距离，步行时间是估算。' : ''}定位在室内可能差几十米，也分不清楼层。进馆后请看官方地图和展位号。</p><div class="box">${ps.map(p => { const m = h && metres(h, p); return `<div class="prow"><button data-place="${p.id}"><b>${esc(p.name)}</b><span class="k">${h ? `直线 <strong>${dist(m)}</strong> · 步行估算 <strong>${walk(m)} 分钟</strong>` : p.kind === 'center' ? '标的是建筑中心，不是入口' : p.kind === 'station' ? '以同名车站的位置为准' : '看展位号段、收藏和行程'}</span></button>${goLink(p, 'round', ico('go'))}</div>`; }).join('')}</div>`;
     const l = $('#llist'); if (this.lh !== html) { this.lh = html; l.innerHTML = html; } this.btns(); if (this.map && this.nid !== (nx && nx.p.id)) { this.nid = nx && nx.p.id; this.layout(); }
   }
 };
@@ -1148,7 +1273,7 @@ function placeSheet(id) {
   openSheet({ title: '场馆', ready(el, l) { l.place = 1; }, onClose() { refresh(); }, body: () => {
     const h = LM.here(), m = h && metres(h, p), at = o => placesOf(o).includes(p), ev = favEv().filter(at), co = favCo().filter(at), ride = LM.ride(p);
     const bo = p.bre ? VS('纯数字').r.concat(VS('带字母').r).filter(r => p.bre.test(cell(r[1]))) : [], pl = []; PLAN.forEach(d => d.items.forEach(x => { if ((x.t === 'ev' || x.t === 'co') && placeFor(x.ev ? x.ev.venue : x.at) === p) pl.push([d, x]); }));
-    return `<h2 class="title">${esc(p.name)}</h2>${m != null ? `<p class="lead">直线 ${dist(m)} · 步行估算 ${walk(m)} 分钟</p>` : ''}${ride ? `<p class="sub">${esc(ride)}</p>` : ''}${p.note ? `<p class="lead">${esc(p.note)}</p>` : ''}
+    return `<h2 class="title">${esc(p.name)}</h2>${m != null ? `<p class="lead">直线 <strong>${dist(m)}</strong> · 步行估算 <strong>${walk(m)} 分钟</strong></p>` : ''}${ride ? `<p class="sub">${esc(ride)}</p>` : ''}${p.note ? `<p class="lead">${esc(p.note)}</p>` : ''}
 ${p.kind === 'center' ? '<p class="sub">没有确认到入口，导航会带你到建筑中心附近。</p>' : p.kind === 'station' ? '<p class="sub">导航会带你到同名车站。</p>' : ''}
 ${bo.length ? `<h2 class="sec">展位号段</h2><dl class="box">${bo.map(r => `<div><dt>${esc(cell(r[1]))}</dt><dd><b>${esc(cell(r[0]))}</b></dd></div>`).join('')}</dl>` : ''}
 ${pl.length ? `<h2 class="sec">推荐行程</h2><div class="box">${pl.map(([d, x]) => x.ev ? `<button class="go" data-open="${esc(x.ev.ref)}"><span><span class="k">${esc(D.days[d.day].label)} ${hm(x.s)}–${hm(x.e)}</span>${esc(x.ev.zh)}</span>${ico('chev')}</button>` : `<div><span class="k">${esc(D.days[d.day].label)} ${hm(x.s)}–${hm(x.e)}</span>看展：${x.cos.map(c => esc(c.title)).join('、')}</div>`).join('')}</div>` : ''}
@@ -1194,7 +1319,7 @@ function fillTab(t) {
   else if (!done[t]) { v.innerHTML = t === 'events' ? vEvents() : t === 'companies' ? vCompanies() : vMap(); if (t === 'events') evList(); if (t === 'companies') coList(); if (t === 'map') { modeSeg(); renderMap(); } }
   done[t] = 1; if (LIVE[t]) v.scrollTop = y;
 }
-function setTab(t) { if (S.tab === t && done[t]) { $('#v-' + t).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } S.tab = t; $$('.view').forEach(v => { v.classList.toggle('on', v.id === 'v-' + t); v.inert = v.id !== 'v-' + t; }); fillTab(t); chrome(); if (t === 'events' || t === 'companies') syncCards(t); LM.sync(); }
+function setTab(t) { if (S.tab === t && done[t]) { $('#v-' + t).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } S.tab = t; $$('.view').forEach(v => { v.classList.toggle('on', v.id === 'v-' + t); v.inert = v.id !== 'v-' + t; }); fillTab(t); chrome(); const v = $('#v-' + t); if (v.animate) v.animate(calm.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' }); if (t === 'events' || t === 'companies') syncCards(t); LM.sync(); }
 function syncCards(t) { $$('#v-' + t + ' .card').forEach(c => { const m = $('.main', c), o = m && BY.get(m.dataset.open); if (!o) return; const b = $('.star', c); b.classList.toggle('on', isFav(o)); b.setAttribute('aria-pressed', isFav(o)); if (o.kind === 'c') { const n = note(o), e = $('.note', c); if ((e ? e.textContent : '') !== n) c.outerHTML = coCard(o); } }); }
 function refresh() { if (LIVE[S.tab]) fillTab(S.tab); else syncCards(S.tab); }
 let lastMin = -1; function tick(force) { const m = vegas().min; if (m !== lastMin || force) { lastMin = m; if (S.tab === 'plan' && !stack.length) fillTab(S.tab); if (LM.active()) LM.draw(); } }
