@@ -61,7 +61,8 @@ h1{font-size:1.875rem;line-height:1.15;letter-spacing:-.02em;font-weight:700}
 .chip{min-height:2.75rem;padding:.25rem .875rem;border-radius:1.375rem;background:var(--fill);font-size:1rem;display:inline-flex;align-items:center;gap:.375rem;line-height:1.25;transition:transform .12s ease-out}
 .chip[aria-pressed=true]{background:var(--solid);color:var(--onsolid);font-weight:600}
 .seg small{font-size:.8125rem;font-weight:500;font-variant-numeric:tabular-nums}
-.rail{display:flex;gap:.5rem;overflow-x:auto;margin:0 -1rem;padding:0 1rem;scrollbar-width:none;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}.rail .chip{flex:none;white-space:nowrap}.rail .chip[hidden]{display:none}
+.rail{display:flex;gap:.5rem;overflow-x:auto;margin:0 -1rem;padding:0 1rem;scrollbar-width:none;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}.stick{grid-template-columns:minmax(0,1fr)}.pinrow{display:flex;min-width:0;margin-right:-1rem}.pinrow>.chip{flex:none;padding:.25rem .75rem}.pinrow .rail{flex:1;min-width:0;margin:0;padding:0 1rem 0 .75rem;-webkit-mask:linear-gradient(90deg,transparent,#000 .75rem);mask:linear-gradient(90deg,transparent,#000 .75rem)}
+.rail .chip{flex:none;white-space:nowrap}.rail .chip[hidden]{display:none}
 .chip small{font-size:.8125rem;opacity:.75;font-variant-numeric:tabular-nums}
 .chip svg{width:1.125rem;height:1.125rem}
 .count{font-size:.9375rem;color:var(--ink2);padding:.5rem 0 .625rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;min-height:2.75rem}
@@ -686,7 +687,7 @@ const empty = (a, b) => `<div class="empty"><b>${a}</b>${b || ''}</div>`;
 
 // ============ 状态 ============
 const S = { tab: 'plan', day: Math.max(0, liveDay()), pday: Math.max(0, liveDay()), ev: 'all', co: 'key', mm: 'live', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null,
-  fe: { topic: [], cat: [], pri: [], venue: [] }, fc: { cat: [], country: [], venue: [], pri: [], ind: [] } };
+  fe: { topic: [], cat: [], pri: [], venue: [] }, fc: { ind: [], cat: [], country: [], pri: [], venue: [] } };
 const TABS = [['plan', '推荐行程'], ['events', '活动'], ['companies', '公司'], ['map', '地图'], ['saved', '收藏']];
 
 // ============ 建议行程 ============
@@ -732,30 +733,45 @@ const topics = s => s ? s.split('、') : [];
 const NOTOPIC = '未标主题', evTopics = e => e.topic ? topics(e.topic) : [NOTOPIC];
 const evBase = d => EV.filter(e => e.day === d && (S.ev === 'all' || e.key));
 function evItems(d = S.day) { const f = S.fe; return evBase(d).filter(e => any(f.topic, evTopics(e)) && any(f.cat, [e.cat]) && any(f.pri, [e.pri]) && any(f.venue, [e.venue])); }
-function coItems() { const f = S.fc, all = S.co === 'all'; return (all ? CO : KEYCO).filter(c => any(f.cat, [c.cat]) && any(f.country, c.countries) && any(f.venue, c.venues) && any(f.pri, [c.pri]) && (!all || any(f.ind, topics(c.ind)))); }
+const coInd = c => topics(c.ind);
+// skip：算某一组按钮上的数字时，不算这一组自己的筛选，数字就等于点了之后的结果
+function coItems(skip) { const f = S.fc, on = (k, v) => k === skip || any(f[k], v); return (S.co === 'all' ? CO : KEYCO).filter(c => on('ind', coInd(c)) && on('cat', [c.cat]) && on('country', c.countries) && on('venue', c.venues) && on('pri', [c.pri])); }
 const tally = (arr, f) => { const m = new Map(); arr.forEach(x => f(x).forEach(v => { if (v) m.set(v, (m.get(v) || 0) + 1); })); return m; };
 const nf = n => n.toLocaleString('en-US');
-const fcount = f => Object.keys(f).filter(k => (k !== 'ind' || S.co === 'all')).reduce((a, k) => a + f[k].length, 0);
-function fsum(f) { const v = []; Object.keys(f).forEach(k => { if (k === 'ind' && S.co !== 'all') return; v.push(...f[k]); }); return v.length ? v.join('、') : ''; }
+const fcount = f => Object.keys(f).reduce((a, k) => a + f[k].length, 0);
+function fsum(f) { const v = []; Object.keys(f).forEach(k => { v.push(...f[k]); }); return v.length ? v.join('、') : ''; }
 const TOPICS = Array.from(tally(EV, evTopics)).sort((a, b) => (a[0] === NOTOPIC) - (b[0] === NOTOPIC) || b[1] - a[1]).map(t => t[0]); // 主题来自 Excel，多的排前面
 function vEvents() {
   return `<div class="head"><h1>活动</h1></div><div class="stick">${seg('day', D.days.map((d, i) => [String(i), d.label]), String(S.day))}<div class="rail" id="evrail" role="group" aria-label="按主题筛选"><button class="chip" data-act="evkey">只看重点<small></small></button>${TOPICS.map(t => `<button class="chip" data-topic="${esc(t)}">${esc(t)}<small></small></button>`).join('')}</div></div><div class="count" id="evcount"></div><div id="evlist"></div>${foot()}`;
+}
+// 选中的按钮都在屏幕外时，滑到第一个
+function railShow(id) {
+  const rail = $(id), sel = $$('.chip[aria-pressed=true]', rail), rr = rail.getBoundingClientRect();
+  if (sel.length && !sel.some(b => { const r = b.getBoundingClientRect(); return r.left >= rr.left && r.right <= rr.right; })) rail.scrollLeft += sel[0].getBoundingClientRect().left - rr.left - 16;
 }
 function evList() {
   const a = evItems(), s = fsum(S.fe), base = evBase(S.day), n = tally(base, evTopics);
   $$('#v-events [data-seg^="day:"]').forEach((b, i) => { b.innerHTML = `${esc(D.days[i].label)} <small>${evItems(i).length} 场</small>`; });
   $$('#evrail .chip').forEach(b => { const t = b.dataset.topic, on = t ? S.fe.topic.includes(t) : S.ev === 'key', c = t ? n.get(t) || 0 : EV.filter(e => e.day === S.day && e.key).length; b.setAttribute('aria-pressed', on); b.hidden = !!t && !c && !on; $('small', b).textContent = c; });
-  const rail = $('#evrail'), sel = $$('.chip[data-topic][aria-pressed=true]', rail), rr = rail.getBoundingClientRect(); // 选中的主题都在屏幕外时，滑到第一个
-  if (sel.length && !sel.some(b => { const r = b.getBoundingClientRect(); return r.left >= rr.left && r.right <= rr.right; })) rail.scrollLeft += sel[0].getBoundingClientRect().left - rr.left - 16;
+  railShow('#evrail');
   $('#evcount').innerHTML = `<span>${a.length} 场${S.ev === 'key' ? '重点' : ''}${s ? ' · ' + esc(s) : ''}</span>${s ? '<button data-act="clear-e">清除筛选</button>' : ''}`;
   if (a.length) return mount('evlist', a, e => evCard(e));
   const o = D.days.map((d, i) => [d.label, evItems(i).length]).find(x => x[1]); $('#evlist').innerHTML = empty('这一天没有符合条件的活动', o ? `${o[0]} 有 ${o[1]} 场，可以在上面切换日期` : '试试去掉一个筛选条件');
 }
+const NOIND = '名录未填';
 function vCompanies() {
-  return `<div class="head"><h1>公司</h1></div><div class="stick">${seg('co', [['key', `重点 ${KEYCO.length}`], ['all', `全部 ${nf(CO.length)}`]], S.co)}<div class="row"><button class="chip" id="cnchip" data-act="cn" aria-pressed="false">只看中国公司</button></div></div><div class="count" id="cocount"></div><div id="colist"></div>${foot()}`;
+  return `<div class="head"><h1>公司</h1></div><div class="stick">${seg('co', [['key', `重点 ${KEYCO.length}`], ['all', `全部 ${nf(CO.length)}`]], S.co)}<div class="pinrow"><button class="chip" id="cnchip" data-act="cn" aria-pressed="false">只看中国公司</button><div class="rail" id="corail" role="group" aria-label="按公司类型筛选"></div></div></div><div class="count" id="cocount"></div><div id="colist"></div>${foot()}`;
 }
 function coList() {
-  const a = coItems(), s = fsum(S.fc); $('#cnchip').setAttribute('aria-pressed', S.fc.country.length === 1 && S.fc.country[0] === '中国');
+  const a = coItems(), s = fsum(S.fc), rail = $('#corail'), base = S.co === 'all' ? CO : KEYCO;
+  if (rail.dataset.m !== S.co) { // “重点”和“全部”各按自己的数量排序；大类只标注在重点公司上
+    const by = g => Array.from(tally(base, g)).sort((x, y) => (x[0] === NOIND) - (y[0] === NOIND) || y[1] - x[1]), chip = k => t => `<button class="chip" data-${k}="${esc(t[0])}">${esc(t[0])}<small></small></button>`;
+    rail.innerHTML = by(c => [c.cat]).map(chip('cat')).join('') + by(coInd).map(chip('ind')).join(''); rail.dataset.m = S.co; rail.scrollLeft = 0;
+  }
+  const n = { ind: tally(coItems('ind'), coInd), cat: tally(coItems('cat'), c => [c.cat]) };
+  $$('.chip', rail).forEach(b => { const k = b.dataset.ind ? 'ind' : 'cat', v = b.dataset[k], on = S.fc[k].includes(v), c = n[k].get(v) || 0; b.setAttribute('aria-pressed', on); b.hidden = !c && !on; $('small', b).textContent = nf(c); });
+  $('#cnchip').setAttribute('aria-pressed', S.fc.country.length === 1 && S.fc.country[0] === '中国');
+  railShow('#corail');
   $('#cocount').innerHTML = `<span>${nf(a.length)} 家${s ? ' · ' + esc(s) : ''}</span>${s ? '<button data-act="clear-c">清除筛选</button>' : ''}`;
   if (!a.length) $('#colist').innerHTML = empty('没有符合条件的公司', '试试去掉一个筛选条件'); else mount('colist', a, coCard);
 }
@@ -770,14 +786,14 @@ function filterSheet() {
   const body = () => {
     const base = isE ? evBase(S.day) : (S.co === 'all' ? CO : KEYCO), all = isE ? S.ev === 'all' : S.co === 'all';
     const keep = (k, a) => a.concat(f[k].filter(v => !a.some(x => x[0] === v)).map(v => [v, 0])); // 已选的即使是 0 也要能取消
-    const cnt = (g) => Array.from(tally(base, g)), byN = a => a.sort((x, y) => y[1] - x[1]);
+    const cnt = (g, k) => Array.from(tally(isE ? base : coItems(k), g)), byN = a => a.sort((x, y) => y[1] - x[1]);
     let h = '';
     if (isE) h += grp(`主题 <small>${esc(D.days[S.day].label)}，可多选</small>`, chips('topic', keep('topic', byN(cnt(evTopics))).sort((a, b) => (a[0] === NOTOPIC) - (b[0] === NOTOPIC))));
-    h += grp('类别' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('cat', keep('cat', byN(cnt(x => [x.cat]))))) + grp('关注度' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('pri', keep('pri', cnt(x => [x.pri])).sort(a => a[0] === '优先' ? -1 : 1)));
-    if (!isE) { const c = byN(cnt(x => x.countries)), top = more ? c : c.filter((x, i) => i < 10 || f.country.includes(x[0])); h += grp('国家/地区', chips('country', top) + (c.length > top.length ? `<button class="link" data-more>显示全部 ${c.length} 个国家/地区</button>` : '')); }
-    const vs = keep('venue', cnt(x => isE ? [x.venue] : x.venues)), used = new Set(); let vh = '';
+    else h += grp('行业类别 <small>可多选</small>', chips('ind', keep('ind', byN(cnt(coInd, 'ind'))).sort((a, b) => (a[0] === NOIND) - (b[0] === NOIND))));
+    h += grp((isE ? '类别' : '大类') + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('cat', keep('cat', byN(cnt(x => [x.cat], 'cat'))))) + grp('关注度' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('pri', keep('pri', cnt(x => [x.pri], 'pri')).sort(a => a[0] === '优先' ? -1 : 1)));
+    if (!isE) { const c = keep('country', byN(cnt(x => x.countries, 'country'))), top = more ? c : c.filter((x, i) => i < 10 || f.country.includes(x[0])); h += grp('国家/地区', chips('country', top) + (c.length > top.length ? `<button class="link" data-more>显示全部 ${c.length} 个国家/地区</button>` : '')); }
+    const vs = keep('venue', cnt(x => isE ? [x.venue] : x.venues, 'venue')), used = new Set(); let vh = '';
     VG.forEach(([t, re]) => { const g = vs.filter(v => !used.has(v[0]) && re.test(v[0])).sort(venueSort); g.forEach(v => used.add(v[0])); if (g.length) vh += `<p class="sub" style="margin:.625rem 0 .375rem">${t}</p>` + chips('venue', g); }); h += grp('场馆', vh);
-    if (all && !isE) h += grp('行业类别', chips('ind', byN(cnt(x => topics(x.ind)))));
     return h;
   };
   openSheet({ title: '筛选', body, acts: () => `<button class="btn" data-clear>清除</button><button class="btn solid" data-close>查看 ${isE ? evItems().length + ' 场' : nf(coItems().length) + ' 家'}</button>`,
@@ -1154,6 +1170,7 @@ let lastMin = -1; function tick(force) { const m = vegas().min; if (m !== lastMi
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.fav) return toggleFav(d.fav); if (d.map) return goMap(BY.get(d.map), d.venue); if (d.open) return openDetail(d.open); if (d.tab) return setTab(d.tab);
+  if (d.ind || d.cat) { const k = d.ind ? 'ind' : 'cat', a = S.fc[k], i = a.indexOf(d[k]); i < 0 ? a.push(d[k]) : a.splice(i, 1); $('#v-companies').scrollTop = 0; coList(); return chrome(); }
   if (d.topic) { const a = S.fe.topic, i = a.indexOf(d.topic); i < 0 ? a.push(d.topic) : a.splice(i, 1); $('#v-events').scrollTop = 0; evList(); return chrome(); }
   if (d.place) return placeSheet(d.place); if (d.gosheet) return goSheet(d.gosheet);
   if (d.pin) { const g = LM.mk.get(d.pin).g; return g.length > 1 ? LM.fit(g) : placeSheet(d.pin); }
