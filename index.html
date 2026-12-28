@@ -125,7 +125,7 @@ details[open]>summary svg{transform:rotate(90deg)}
 .filterbtn{font-weight:600}
 .filterbtn b{background:var(--solid);color:var(--onsolid);font-size:.8125rem;min-width:1.375rem;height:1.375rem;line-height:1.375rem;text-align:center;border-radius:.6875rem;padding:0 .3rem}
 .searchbtn:active,.filterbtn:active,.chip:active,.btn:active,.mapctl button:active{transform:scale(.96)}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr)}
 .tabs button{min-height:3.25rem;display:grid;justify-items:center;align-content:center;gap:.0625rem;color:var(--ink2);font-size:.75rem;font-weight:500;letter-spacing:.02em;transition:transform .12s ease-out}
 .tabs button:active{transform:scale(.93)}
 .tabs button[aria-current=page]{color:var(--ink);font-weight:700}
@@ -214,6 +214,7 @@ h2.big{font-size:1.25rem;letter-spacing:-.012em;margin:1.5rem 0 .25rem}
 <div id="app">
   <main id="views">
     <section class="view" id="v-today" aria-label="今天"></section>
+    <section class="view" id="v-plan" aria-label="行程"></section>
     <section class="view" id="v-events" aria-label="活动"></section>
     <section class="view" id="v-companies" aria-label="公司"></section>
     <section class="view" id="v-map" aria-label="地图"></section>
@@ -233,6 +234,7 @@ h2.big{font-size:1.25rem;letter-spacing:-.012em;margin:1.5rem 0 .25rem}
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
 <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M8.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.500"/></symbol>
 <symbol id="i-events" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.500 3.500v4"/></symbol>
 <symbol id="i-companies" viewBox="0 0 24 24"><path d="M5 20V6.500A1.500 1.500 0 0 1 6.500 5h7A1.500 1.500 0 0 1 15 6.500V20M15 10h2.500a1.500 1.500 0 0 1 1.500 1.500V20M3 20h18M8.500 9h3M8.500 12.500h3M8.500 16h3"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2-6-2ZM9 5v12M15 7v12"/></symbol>
@@ -475,9 +477,9 @@ const seg = (name, items, cur) => `<div class="seg" style="--n:${items.length};-
 const empty = (a, b) => `<div class="empty"><b>${a}</b>${b || ''}</div>`;
 
 // ============ 状态 ============
-const S = { tab: 'today', day: Math.max(0, liveDay()), scope: 'pri', ev: 'key', co: 'key', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null,
+const S = { tab: 'today', day: Math.max(0, liveDay()), pday: Math.max(0, liveDay()), scope: 'pri', ev: 'key', co: 'key', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null,
   fe: { day: [], cat: [], venue: [], pri: [], topic: [] }, fc: { cat: [], country: [], venue: [], pri: [], ind: [] } };
-const TABS = [['today', '今天'], ['events', '活动'], ['companies', '公司'], ['map', '地图'], ['saved', '收藏']];
+const TABS = [['today', '今天'], ['plan', '行程'], ['events', '活动'], ['companies', '公司'], ['map', '地图'], ['saved', '收藏']];
 
 // ============ 今天 ============
 function vToday() {
@@ -485,8 +487,7 @@ function vToday() {
   const pool = EV.filter(e => e.day === S.day && (S.scope === 'pri' ? e.pri === '优先' : S.scope === 'key' ? e.key : isFav(e)));
   let h = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住。</span></div>` : ''}<div class="head"><h1>今天</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('day', D.days.map((x, i) => [String(i), x.label]), String(S.day))}</div>
 <div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>${hours && hours[2] ? `<p class="sub">${esc(hours[2])}</p>` : ''}
-${seg('scope', [['pri', '优先'], ['plan', '行程'], ['key', '全部重点'], ['fav', '收藏']], S.scope)}`;
-  if (S.scope === 'plan') return h + vPlan(live, n.min) + foot();
+${seg('scope', [['pri', '优先'], ['key', '全部重点'], ['fav', '我的收藏']], S.scope)}`;
   if (!pool.length) h += empty(S.scope === 'fav' ? '这一天还没有收藏' : '这一天没有活动', S.scope === 'fav' ? '在活动右侧点书签图标就能加进来' : '');
   const list = (a, o) => a.map(e => evCard(e, typeof o === 'function' ? o(e) : o)).join('');
   if (live && pool.length) {
@@ -508,10 +509,14 @@ ${seg('scope', [['pri', '优先'], ['plan', '行程'], ['key', '全部重点'], 
 const T2 = s => { const a = s.split(':'); return +a[0] * 60 + +a[1]; };
 const PLAN = (D.plan || []).map(p => ({ day: D.days.findIndex(d => d.label === p.day), theme: p.theme, items: p.items.map(x => Object.assign({}, x, { s: T2(x.s), e: T2(x.e), ev: x.id && BY.get('e:' + x.id), cos: (x.names || []).map(n => BY.get('c:' + n)) })) }));
 const planRefs = p => [].concat(...p.items.filter(x => !x.opt).map(x => x.ev ? [x.ev] : x.cos));
-function vPlan(live, now) {
-  const p = PLAN.find(x => x.day === S.day); if (!p) return empty('这一天没有建议行程');
+const curPlan = () => PLAN.find(x => x.day === S.pday);
+function vPlan() {
+  const n = vegas(), now = n.min, live = liveDay() === S.pday, d = D.days[S.pday], hours = HOURS.find(x => d.label.indexOf(x[0]) === 0), p = curPlan();
+  const top = `<div class="head"><h1>推荐行程</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('pday', D.days.map((x, i) => [String(i), x.label]), String(S.pday))}</div>
+<div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>`;
+  if (!p) return top + empty('这一天没有推荐行程') + foot();
   const nextI = live ? p.items.findIndex(x => x.s > now) : -1, refs = planRefs(p), all = refs.every(isFav);
-  let h = `<p class="lead" style="margin-top:.75rem;font-weight:600">${esc(p.theme)}</p><p class="sub">按 Excel 里标为“优先”的场次和公司整理的建议，路上时间是估算，请以现场为准。</p>
+  let h = top + `<p class="lead" style="margin-top:.75rem;font-weight:600">${esc(p.theme)}</p><p class="sub">按 Excel 里标为“优先”的场次和公司整理的建议，路上时间是估算，请以现场为准。</p>
 <div class="row" style="margin:.625rem 0 1rem"><button class="chip" data-act="plan-fav"${all ? ' disabled' : ''}>${ico(all ? 'check' : 'saved')}${all ? '已全部收藏' : '全部收藏'}</button><button class="chip" data-act="plan-copy">复制成文字</button></div>`;
   p.items.forEach((x, i) => {
     const on = live && x.s <= now && now < x.e, st = on ? '正在进行' : i === nextI ? '下一项' : '', cls = on ? 'now' : live && x.e <= now ? 'past' : '';
@@ -520,10 +525,10 @@ function vPlan(live, now) {
 ${x.cos.map(c => `<button class="go" data-open="${esc(c.ref)}"><span><b>${esc(c.title)}</b><span class="k">${esc(c.booths[0])} · ${esc(c.field)}</span></span>${ico('chev')}</button>`).join('')}</div></article>`;
     else h += `<div class="leg ${cls}"><b>${hm(x.s)}–${hm(x.e)}${st ? ` <em>${st}</em>` : ''}</b><span>${esc(x.text)}</span></div>`;
   });
-  return h;
+  return h + foot();
 }
 function planText() {
-  const p = PLAN.find(x => x.day === S.day), L = [`CES ${D.year} 建议行程 ${D.days[p.day].label}`, p.theme, ''];
+  const p = curPlan(), L = [`CES ${D.year} 推荐行程 ${D.days[p.day].label}`, p.theme, ''];
   p.items.forEach(x => { L.push(`${hm(x.s)}–${hm(x.e)} ${x.ev ? x.ev.zh + (x.opt ? '（可选）' : '') : x.t === 'co' ? '看展：' + x.at : x.text}`); if (x.ev) L.push(`  ${[x.ev.venue, x.ev.room].filter(Boolean).join(' ')}${x.ev.cond ? '（' + x.ev.cond + '）' : ''}`); if (x.t === 'co') x.cos.forEach(c => L.push(`  ${c.title}，展位 ${c.booths[0]}`)); if (x.note) L.push('  提示：' + x.note); });
   return L.join('\n');
 }
@@ -662,7 +667,7 @@ function toggleFav(ref) {
   $$('[data-fav]').forEach(b => { if (b.dataset.fav === ref) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.classList.contains('btn')) b.innerHTML = ico('saved') + (on ? '已收藏' : '收藏'); } });
   const c = on && o.kind === 'e' ? clash(o) : [];
   if (c.length) toast(`已收藏，但和另外 ${c.length} 场时间冲突`); else if (!canSave) toast('已收藏，但这个浏览器不能保存'); else if (on) toast('已收藏'); else toast('已取消收藏', '撤销', () => { toggleFav(ref); });
-  stack.forEach(l => { if (l.ref && l.ref[0] === 'e') l.draw(); }); if (S.tab === 'saved' || S.scope === 'fav' || S.scope === 'plan') refresh();
+  stack.forEach(l => { if (l.ref && l.ref[0] === 'e') l.draw(); }); if (S.tab === 'saved' || S.tab === 'plan' || S.scope === 'fav') refresh();
 }
 
 // ============ 搜索 ============
@@ -809,17 +814,17 @@ function aboutSheet() { openSheet({ title: '数据说明', body: () => `<p class
 
 // ============ 切换与刷新 ============
 function chrome() { const f = S.tab === 'events' ? S.fe : S.tab === 'companies' ? S.fc : null; $('#filterbtn').hidden = !f; const n = f ? fcount(f) : 0; $('#filtern').hidden = !n; $('#filtern').textContent = n; $('#tabs').innerHTML || ($('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t[0]}">${ico(t[0])}<span>${t[1]}</span></button>`).join('')); $$('#tabs button').forEach(b => { b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); }
-const done = {};
+const done = {}, LIVE = { today: vToday, plan: vPlan, saved: vSaved }; // 每次打开都重画的页面
 function fillTab(t) {
   const v = $('#v-' + t), y = v.scrollTop;
-  if (t === 'today') v.innerHTML = vToday(); else if (t === 'saved') v.innerHTML = vSaved();
+  if (LIVE[t]) v.innerHTML = LIVE[t]();
   else if (!done[t]) { v.innerHTML = t === 'events' ? vEvents() : t === 'companies' ? vCompanies() : vMap(); if (t === 'events') evList(); if (t === 'companies') coList(); if (t === 'map') renderMap(); }
-  done[t] = 1; if (t === 'today' || t === 'saved') v.scrollTop = y;
+  done[t] = 1; if (LIVE[t]) v.scrollTop = y;
 }
 function setTab(t) { if (S.tab === t && done[t]) { $('#v-' + t).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } S.tab = t; $$('.view').forEach(v => { v.classList.toggle('on', v.id === 'v-' + t); v.inert = v.id !== 'v-' + t; }); fillTab(t); chrome(); if (t === 'events' || t === 'companies') syncCards(t); }
 function syncCards(t) { $$('#v-' + t + ' .card').forEach(c => { const m = $('.main', c), o = m && BY.get(m.dataset.open); if (!o) return; const b = $('.star', c); b.classList.toggle('on', isFav(o)); b.setAttribute('aria-pressed', isFav(o)); if (o.kind === 'c') { const n = note(o), e = $('.note', c); if ((e ? e.textContent : '') !== n) c.outerHTML = coCard(o); } }); }
-function refresh() { if (S.tab === 'today' || S.tab === 'saved') fillTab(S.tab); else syncCards(S.tab); }
-let lastMin = -1; function tick(force) { const m = vegas().min; if (m !== lastMin || force) { lastMin = m; if (S.tab === 'today' && !stack.length) fillTab('today'); } }
+function refresh() { if (LIVE[S.tab]) fillTab(S.tab); else syncCards(S.tab); }
+let lastMin = -1; function tick(force) { const m = vegas().min; if (m !== lastMin || force) { lastMin = m; if ((S.tab === 'today' || S.tab === 'plan') && !stack.length) fillTab(S.tab); } }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -829,12 +834,12 @@ document.addEventListener('click', e => {
   if (d.seg) {
     const [k, v] = d.seg.split(':'), s = b.parentNode; $$('button', s).forEach((x, i) => { x.setAttribute('aria-pressed', x === b); if (x === b) s.style.setProperty('--i', i); });
     const later = f => calm.matches ? f() : requestAnimationFrame(() => requestAnimationFrame(f));
-    if (k === 'day') { S.day = +v; $('#v-today').scrollTop = 0; later(() => paintToday()); } if (k === 'scope') { S.scope = v; $('#v-today').scrollTop = 0; later(() => paintToday()); }
+    if (k === 'day') { S.day = +v; $('#v-today').scrollTop = 0; later(() => paintToday()); } if (k === 'pday') { S.pday = +v; $('#v-plan').scrollTop = 0; later(() => fillTab('plan')); } if (k === 'scope') { S.scope = v; $('#v-today').scrollTop = 0; later(() => paintToday()); }
     if (k === 'ev') { S.ev = v; $('#v-events').scrollTop = 0; later(() => { evList(); chrome(); }); } if (k === 'co') { S.co = v; $('#v-companies').scrollTop = 0; later(() => { coList(); chrome(); }); }
     if (k === 'map') { S.map = v; S.target = null; renderMap(); } if (k === 'side') { S.side = v; renderMap(); } if (k === 'by') { S.savedBy = v; later(() => fillTab('saved')); } return;
   }
   switch (d.act) {
-    case 'search': return openSearch(); case 'filter': return filterSheet(); case 'about': return aboutSheet(); case 'copy': return copySheet(); case 'plan-copy': return copySheet(planText()); case 'plan-fav': { const a = planRefs(PLAN.find(x => x.day === S.day)).filter(o => !isFav(o)); a.forEach(o => { store.fav[o.ref] = 1; }); save(); fillTab('today'); return toast(`已收藏 ${a.length} 项`, '撤销', () => { a.forEach(o => { delete store.fav[o.ref]; }); save(); refresh(); }); }
+    case 'search': return openSearch(); case 'filter': return filterSheet(); case 'about': return aboutSheet(); case 'copy': return copySheet(); case 'plan-copy': return copySheet(planText()); case 'plan-fav': { const a = planRefs(curPlan()).filter(o => !isFav(o)); a.forEach(o => { store.fav[o.ref] = 1; }); save(); fillTab('plan'); return toast(`已收藏 ${a.length} 项`, '撤销', () => { a.forEach(o => { delete store.fav[o.ref]; }); save(); refresh(); }); }
     case 'untarget': S.target = null; return renderMap();
     case 'cn': { const c = S.fc.country; S.fc.country = c.length === 1 && c[0] === '中国' ? [] : ['中国']; $('#v-companies').scrollTop = 0; coList(); return chrome(); }
     case 'clear-e': Object.keys(S.fe).forEach(k => { S.fe[k] = []; }); evList(); return chrome(); case 'clear-c': Object.keys(S.fc).forEach(k => { S.fc[k] = []; }); coList(); return chrome();
