@@ -60,6 +60,8 @@ h1{font-size:1.875rem;line-height:1.15;letter-spacing:-.02em;font-weight:700}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .chip{min-height:2.75rem;padding:.25rem .875rem;border-radius:1.375rem;background:var(--fill);font-size:1rem;display:inline-flex;align-items:center;gap:.375rem;line-height:1.25;transition:transform .12s ease-out}
 .chip[aria-pressed=true]{background:var(--solid);color:var(--onsolid);font-weight:600}
+.seg small{font-size:.8125rem;font-weight:500;font-variant-numeric:tabular-nums}
+.rail{display:flex;gap:.5rem;overflow-x:auto;margin:0 -1rem;padding:0 1rem;scrollbar-width:none;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}.rail .chip{flex:none;white-space:nowrap}.rail .chip[hidden]{display:none}
 .chip small{font-size:.8125rem;opacity:.75;font-variant-numeric:tabular-nums}
 .chip svg{width:1.125rem;height:1.125rem}
 .count{font-size:.9375rem;color:var(--ink2);padding:.5rem 0 .625rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;min-height:2.75rem}
@@ -125,7 +127,7 @@ details[open]>summary svg{transform:rotate(90deg)}
 .filterbtn{font-weight:600}
 .filterbtn b{background:var(--solid);color:var(--onsolid);font-size:.8125rem;min-width:1.375rem;height:1.375rem;line-height:1.375rem;text-align:center;border-radius:.6875rem;padding:0 .3rem}
 .searchbtn:active,.filterbtn:active,.chip:active,.btn:active,.mapctl button:active{transform:scale(.96)}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{min-height:3.25rem;display:grid;justify-items:center;align-content:center;gap:.0625rem;color:var(--ink2);font-size:.75rem;font-weight:500;letter-spacing:.02em;transition:transform .12s ease-out}
 .tabs button:active{transform:scale(.93)}
 .tabs button[aria-current=page]{color:var(--ink);font-weight:700}
@@ -240,8 +242,7 @@ h2.big{font-size:1.25rem;letter-spacing:-.012em;margin:1.5rem 0 .25rem}
 <noscript><div class="nojs"><b>这个预览窗口打不开完整内容</b><br>请点右上角或分享按钮，选择用浏览器（Safari / Chrome）打开这个文件。</div></noscript>
 <div id="app">
   <main id="views">
-    <section class="view" id="v-today" aria-label="今天"></section>
-    <section class="view" id="v-plan" aria-label="行程"></section>
+    <section class="view" id="v-plan" aria-label="推荐行程"></section>
     <section class="view" id="v-events" aria-label="活动"></section>
     <section class="view" id="v-companies" aria-label="公司"></section>
     <section class="view" id="v-map" aria-label="地图"></section>
@@ -260,7 +261,6 @@ h2.big{font-size:1.25rem;letter-spacing:-.012em;margin:1.5rem 0 .25rem}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20.5 20.5"/></symbol>
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
-<symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></symbol>
 <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M8.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.500"/></symbol>
 <symbol id="i-events" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.500 3.500v4"/></symbol>
 <symbol id="i-companies" viewBox="0 0 24 24"><path d="M5 20V6.500A1.500 1.500 0 0 1 6.500 5h7A1.500 1.500 0 0 1 15 6.500V20M15 10h2.500a1.500 1.500 0 0 1 1.500 1.500V20M3 20h18M8.500 9h3M8.500 12.500h3M8.500 16h3"/></symbol>
@@ -685,33 +685,9 @@ const seg = (name, items, cur) => `<div class="seg" style="--n:${items.length};-
 const empty = (a, b) => `<div class="empty"><b>${a}</b>${b || ''}</div>`;
 
 // ============ 状态 ============
-const S = { tab: 'today', day: Math.max(0, liveDay()), pday: Math.max(0, liveDay()), scope: 'pri', ev: 'key', co: 'key', mm: 'live', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null,
-  fe: { day: [], cat: [], venue: [], pri: [], topic: [] }, fc: { cat: [], country: [], venue: [], pri: [], ind: [] } };
-const TABS = [['today', '今天'], ['plan', '行程'], ['events', '活动'], ['companies', '公司'], ['map', '地图'], ['saved', '收藏']];
-
-// ============ 今天 ============
-function vToday() {
-  const n = vegas(), ld = liveDay(), live = ld === S.day, d = D.days[S.day], hours = HOURS.find(h => d.label.indexOf(h[0]) === 0);
-  const pool = EV.filter(e => e.day === S.day && (S.scope === 'pri' ? e.pri === '优先' : S.scope === 'key' ? e.key : isFav(e)));
-  let h = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住。</span></div>` : ''}<div class="head"><h1>今天</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('day', D.days.map((x, i) => [String(i), x.label]), String(S.day))}</div>
-<div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>${hours && hours[2] ? `<p class="sub">${esc(hours[2])}</p>` : ''}
-${seg('scope', [['pri', '优先'], ['key', '全部重点'], ['fav', '我的收藏']], S.scope)}`;
-  if (!pool.length) h += empty(S.scope === 'fav' ? '这一天还没有收藏' : '这一天没有活动', S.scope === 'fav' ? '在活动右侧点书签图标就能加进来' : '');
-  const list = (a, o) => a.map(e => evCard(e, typeof o === 'function' ? o(e) : o)).join('');
-  if (live && pool.length) {
-    const now = pool.filter(e => e.s <= n.min && n.min < e.e), fut = pool.filter(e => e.s > n.min), past = pool.filter(e => e.e <= n.min), ns = fut.length ? fut[0].s : 0;
-    const next = fut.filter(e => e.s === ns), later = fut.filter(e => e.s > ns), left = m => m >= 60 ? `${Math.floor(m / 60)} 小时${m % 60 ? ' ' + m % 60 + ' 分' : ''}` : `${m} 分钟`;
-    if (now.length) h += `<h2 class="sec live">正在进行 <small>${now.length} 场</small></h2>` + list(now, e => ({ cls: 'now', state: `还有 ${left(e.e - n.min)}` }));
-    if (next.length) h += `<h2 class="sec">下一场 <small>${left(ns - n.min)}后开始</small></h2>` + list(next);
-    if (later.length) h += `<h2 class="sec">稍后 <small>${later.length} 场</small></h2>` + list(later);
-    if (!fut.length) h += `<div class="alert calm"><span>这一天${now.length ? '后面没有别的场次了' : '的场次都结束了'}。${S.day + 1 < D.days.length ? '可以看看 ' + esc(D.days[S.day + 1].label) + '。' : ''}</span></div>`;
-    if (past.length) h += `<details${S.past ? ' open' : ''} id="past"><summary>${ico('chev')}已结束 ${past.length} 场</summary>${list(past, { cls: 'past' })}</details>`;
-  } else if (pool.length) {
-    if (ld < 0) h += `<p class="sub" style="padding:.75rem 0 0">现在不在展会日期内，显示的是 ${esc(d.label)} 的安排。</p>`;
-    h += '<div style="height:.625rem"></div>' + list(pool);
-  }
-  return h + foot();
-}
+const S = { tab: 'plan', day: Math.max(0, liveDay()), pday: Math.max(0, liveDay()), ev: 'all', co: 'key', mm: 'live', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null,
+  fe: { topic: [], cat: [], pri: [], venue: [] }, fc: { cat: [], country: [], venue: [], pri: [], ind: [] } };
+const TABS = [['plan', '推荐行程'], ['events', '活动'], ['companies', '公司'], ['map', '地图'], ['saved', '收藏']];
 
 // ============ 建议行程 ============
 const T2 = s => { const a = s.split(':'); return +a[0] * 60 + +a[1]; };
@@ -720,8 +696,8 @@ const planRefs = p => [].concat(...p.items.filter(x => !x.opt).map(x => x.ev ? [
 const curPlan = () => PLAN.find(x => x.day === S.pday);
 function vPlan() {
   const n = vegas(), now = n.min, live = liveDay() === S.pday, d = D.days[S.pday], hours = HOURS.find(x => d.label.indexOf(x[0]) === 0), p = curPlan();
-  const top = `<div class="head"><h1>推荐行程</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('pday', D.days.map((x, i) => [String(i), x.label]), String(S.pday))}</div>
-<div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>`;
+  const top = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住。</span></div>` : ''}<div class="head"><h1>推荐行程</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('pday', D.days.map((x, i) => [String(i), x.label]), String(S.pday))}</div>
+<div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>${hours && hours[2] ? `<p class="sub">${esc(hours[2])}</p>` : ''}`;
   if (!p) return top + empty('这一天没有推荐行程') + foot();
   const nextI = live ? p.items.findIndex(x => x.s > now) : -1, refs = planRefs(p), all = refs.every(isFav);
   let h = top + `<p class="lead" style="margin-top:.75rem;font-weight:600">${esc(p.theme)}</p><p class="sub">按 Excel 里标为“优先”的场次和公司整理的建议，路上时间是估算，请以现场为准。</p>
@@ -753,17 +729,27 @@ function mount(id, items, render) {
 }
 const any = (sel, vals) => !sel.length || vals.some(v => sel.includes(v));
 const topics = s => s ? s.split('、') : [];
-function evItems() { const f = S.fe, all = S.ev === 'all'; return EV.filter(e => (all || e.key) && any(f.day, [String(e.day)]) && any(f.cat, [e.cat]) && any(f.venue, [e.venue]) && any(f.pri, [e.pri]) && (!all || any(f.topic, topics(e.topic)))); }
+const NOTOPIC = '未标主题', evTopics = e => e.topic ? topics(e.topic) : [NOTOPIC];
+const evBase = d => EV.filter(e => e.day === d && (S.ev === 'all' || e.key));
+function evItems(d = S.day) { const f = S.fe; return evBase(d).filter(e => any(f.topic, evTopics(e)) && any(f.cat, [e.cat]) && any(f.pri, [e.pri]) && any(f.venue, [e.venue])); }
 function coItems() { const f = S.fc, all = S.co === 'all'; return (all ? CO : KEYCO).filter(c => any(f.cat, [c.cat]) && any(f.country, c.countries) && any(f.venue, c.venues) && any(f.pri, [c.pri]) && (!all || any(f.ind, topics(c.ind)))); }
+const tally = (arr, f) => { const m = new Map(); arr.forEach(x => f(x).forEach(v => { if (v) m.set(v, (m.get(v) || 0) + 1); })); return m; };
 const nf = n => n.toLocaleString('en-US');
-const fcount = f => Object.keys(f).filter(k => (k !== 'topic' || S.ev === 'all') && (k !== 'ind' || S.co === 'all')).reduce((a, k) => a + f[k].length, 0);
-function fsum(f) { const v = []; Object.keys(f).forEach(k => { if ((k === 'topic' && S.ev !== 'all') || (k === 'ind' && S.co !== 'all')) return; f[k].forEach(x => v.push(k === 'day' ? D.days[x].label : x)); }); return v.length ? v.join('、') : ''; }
+const fcount = f => Object.keys(f).filter(k => (k !== 'ind' || S.co === 'all')).reduce((a, k) => a + f[k].length, 0);
+function fsum(f) { const v = []; Object.keys(f).forEach(k => { if (k === 'ind' && S.co !== 'all') return; v.push(...f[k]); }); return v.length ? v.join('、') : ''; }
+const TOPICS = Array.from(tally(EV, evTopics)).sort((a, b) => (a[0] === NOTOPIC) - (b[0] === NOTOPIC) || b[1] - a[1]).map(t => t[0]); // 主题来自 Excel，多的排前面
 function vEvents() {
-  return `<div class="head"><h1>活动</h1></div><div class="stick">${seg('ev', [['key', `重点 ${EV.filter(e => e.key).length}`], ['all', `全部 ${EV.length}`]], S.ev)}</div><div class="count" id="evcount"></div><div id="evlist"></div>${foot()}`;
+  return `<div class="head"><h1>活动</h1></div><div class="stick">${seg('day', D.days.map((d, i) => [String(i), d.label]), String(S.day))}<div class="rail" id="evrail" role="group" aria-label="按主题筛选"><button class="chip" data-act="evkey">只看重点<small></small></button>${TOPICS.map(t => `<button class="chip" data-topic="${esc(t)}">${esc(t)}<small></small></button>`).join('')}</div></div><div class="count" id="evcount"></div><div id="evlist"></div>${foot()}`;
 }
 function evList() {
-  const a = evItems(), s = fsum(S.fe); $('#evcount').innerHTML = `<span>${a.length} 场${s ? ' · ' + esc(s) : ''}</span>${s ? '<button data-act="clear-e">清除筛选</button>' : ''}`;
-  if (!a.length) $('#evlist').innerHTML = empty('没有符合条件的活动', '试试去掉一个筛选条件'); else mount('evlist', a, (e, p) => (!p || p.day !== e.day ? `<h2 class="sec">${esc(D.days[e.day].label)}</h2>` : '') + evCard(e));
+  const a = evItems(), s = fsum(S.fe), base = evBase(S.day), n = tally(base, evTopics);
+  $$('#v-events [data-seg^="day:"]').forEach((b, i) => { b.innerHTML = `${esc(D.days[i].label)} <small>${evItems(i).length} 场</small>`; });
+  $$('#evrail .chip').forEach(b => { const t = b.dataset.topic, on = t ? S.fe.topic.includes(t) : S.ev === 'key', c = t ? n.get(t) || 0 : EV.filter(e => e.day === S.day && e.key).length; b.setAttribute('aria-pressed', on); b.hidden = !!t && !c && !on; $('small', b).textContent = c; });
+  const rail = $('#evrail'), sel = $$('.chip[data-topic][aria-pressed=true]', rail), rr = rail.getBoundingClientRect(); // 选中的主题都在屏幕外时，滑到第一个
+  if (sel.length && !sel.some(b => { const r = b.getBoundingClientRect(); return r.left >= rr.left && r.right <= rr.right; })) rail.scrollLeft += sel[0].getBoundingClientRect().left - rr.left - 16;
+  $('#evcount').innerHTML = `<span>${a.length} 场${S.ev === 'key' ? '重点' : ''}${s ? ' · ' + esc(s) : ''}</span>${s ? '<button data-act="clear-e">清除筛选</button>' : ''}`;
+  if (a.length) return mount('evlist', a, e => evCard(e));
+  const o = D.days.map((d, i) => [d.label, evItems(i).length]).find(x => x[1]); $('#evlist').innerHTML = empty('这一天没有符合条件的活动', o ? `${o[0]} 有 ${o[1]} 场，可以在上面切换日期` : '试试去掉一个筛选条件');
 }
 function vCompanies() {
   return `<div class="head"><h1>公司</h1></div><div class="stick">${seg('co', [['key', `重点 ${KEYCO.length}`], ['all', `全部 ${nf(CO.length)}`]], S.co)}<div class="row"><button class="chip" id="cnchip" data-act="cn" aria-pressed="false">只看中国公司</button></div></div><div class="count" id="cocount"></div><div id="colist"></div>${foot()}`;
@@ -776,22 +762,22 @@ function coList() {
 
 // ============ 筛选 ============
 const VG = [['LVCC 园区', /^(LVCC|Fontainebleau|Westgate)/], ['Venetian 园区', /^(Venetian|Palazzo)/], ['ARIA（C Space）', /^ARIA/], ['其他', /./]];
-const tally = (arr, f) => { const m = new Map(); arr.forEach(x => f(x).forEach(v => { if (v) m.set(v, (m.get(v) || 0) + 1); })); return m; };
 const venueSort = (a, b) => a[0].localeCompare(b[0], 'zh-CN');
 function filterSheet() {
   const isE = S.tab === 'events', f = isE ? S.fe : S.fc; let more = false;
   const chips = (k, arr) => `<div class="row">${arr.map(([v, n, l]) => `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-pressed="${f[k].includes(v)}">${esc(l || v)}<small>${nf(n)}</small></button>`).join('')}</div>`;
   const grp = (t, h) => h ? `<h2 class="sec">${t}</h2>${h}` : '';
   const body = () => {
-    const base = isE ? EV.filter(e => S.ev === 'all' || e.key) : (S.co === 'all' ? CO : KEYCO), all = isE ? S.ev === 'all' : S.co === 'all';
+    const base = isE ? evBase(S.day) : (S.co === 'all' ? CO : KEYCO), all = isE ? S.ev === 'all' : S.co === 'all';
+    const keep = (k, a) => a.concat(f[k].filter(v => !a.some(x => x[0] === v)).map(v => [v, 0])); // 已选的即使是 0 也要能取消
     const cnt = (g) => Array.from(tally(base, g)), byN = a => a.sort((x, y) => y[1] - x[1]);
     let h = '';
-    if (isE) h += grp('日期', chips('day', D.days.map((d, i) => [String(i), base.filter(e => e.day === i).length, d.label])));
-    h += grp('类别' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('cat', byN(cnt(x => [x.cat])))) + grp('关注度' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('pri', cnt(x => [x.pri]).sort(a => a[0] === '优先' ? -1 : 1)));
+    if (isE) h += grp(`主题 <small>${esc(D.days[S.day].label)}，可多选</small>`, chips('topic', keep('topic', byN(cnt(evTopics))).sort((a, b) => (a[0] === NOTOPIC) - (b[0] === NOTOPIC))));
+    h += grp('类别' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('cat', keep('cat', byN(cnt(x => [x.cat]))))) + grp('关注度' + (all ? ' <small>只标注在重点条目上</small>' : ''), chips('pri', keep('pri', cnt(x => [x.pri])).sort(a => a[0] === '优先' ? -1 : 1)));
     if (!isE) { const c = byN(cnt(x => x.countries)), top = more ? c : c.filter((x, i) => i < 10 || f.country.includes(x[0])); h += grp('国家/地区', chips('country', top) + (c.length > top.length ? `<button class="link" data-more>显示全部 ${c.length} 个国家/地区</button>` : '')); }
-    const vs = cnt(x => isE ? [x.venue] : x.venues), used = new Set(); let vh = '';
+    const vs = keep('venue', cnt(x => isE ? [x.venue] : x.venues)), used = new Set(); let vh = '';
     VG.forEach(([t, re]) => { const g = vs.filter(v => !used.has(v[0]) && re.test(v[0])).sort(venueSort); g.forEach(v => used.add(v[0])); if (g.length) vh += `<p class="sub" style="margin:.625rem 0 .375rem">${t}</p>` + chips('venue', g); }); h += grp('场馆', vh);
-    if (all) h += isE ? grp('主题', chips('topic', byN(cnt(x => topics(x.topic))))) : grp('行业类别', chips('ind', byN(cnt(x => topics(x.ind)))));
+    if (all && !isE) h += grp('行业类别', chips('ind', byN(cnt(x => topics(x.ind)))));
     return h;
   };
   openSheet({ title: '筛选', body, acts: () => `<button class="btn" data-clear>清除</button><button class="btn solid" data-close>查看 ${isE ? evItems().length + ' 场' : nf(coItems().length) + ' 家'}</button>`,
@@ -877,7 +863,7 @@ function toggleFav(ref) {
   $$('[data-fav]').forEach(b => { if (b.dataset.fav === ref) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.classList.contains('btn')) b.innerHTML = ico('saved') + (on ? '已收藏' : '收藏'); } });
   const c = on && o.kind === 'e' ? clash(o) : [];
   if (c.length) toast(`已收藏，但和另外 ${c.length} 场时间冲突`); else if (!canSave) toast('已收藏，但这个浏览器不能保存'); else if (on) toast('已收藏'); else toast('已取消收藏', '撤销', () => { toggleFav(ref); });
-  stack.forEach(l => { if ((l.ref && l.ref[0] === 'e') || l.place) l.draw(); }); if (S.tab === 'saved' || S.tab === 'plan' || S.scope === 'fav') refresh();
+  stack.forEach(l => { if ((l.ref && l.ref[0] === 'e') || l.place) l.draw(); }); if (S.tab === 'saved' || S.tab === 'plan') refresh();
 }
 
 // ============ 搜索 ============
@@ -1153,7 +1139,7 @@ function aboutSheet() { openSheet({ title: '数据说明', body: () => `<p class
 
 // ============ 切换与刷新 ============
 function chrome() { const f = S.tab === 'events' ? S.fe : S.tab === 'companies' ? S.fc : null; $('#filterbtn').hidden = !f; const n = f ? fcount(f) : 0; $('#filtern').hidden = !n; $('#filtern').textContent = n; $('#tabs').innerHTML || ($('#tabs').innerHTML = TABS.map(t => `<button data-tab="${t[0]}">${ico(t[0])}<span>${t[1]}</span></button>`).join('')); $$('#tabs button').forEach(b => { b.dataset.tab === S.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); }
-const done = {}, LIVE = { today: vToday, plan: vPlan, saved: vSaved }; // 每次打开都重画的页面
+const done = {}, LIVE = { plan: vPlan, saved: vSaved }; // 每次打开都重画的页面
 function fillTab(t) {
   const v = $('#v-' + t), y = v.scrollTop;
   if (LIVE[t]) v.innerHTML = LIVE[t]();
@@ -1163,11 +1149,12 @@ function fillTab(t) {
 function setTab(t) { if (S.tab === t && done[t]) { $('#v-' + t).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; } S.tab = t; $$('.view').forEach(v => { v.classList.toggle('on', v.id === 'v-' + t); v.inert = v.id !== 'v-' + t; }); fillTab(t); chrome(); if (t === 'events' || t === 'companies') syncCards(t); LM.sync(); }
 function syncCards(t) { $$('#v-' + t + ' .card').forEach(c => { const m = $('.main', c), o = m && BY.get(m.dataset.open); if (!o) return; const b = $('.star', c); b.classList.toggle('on', isFav(o)); b.setAttribute('aria-pressed', isFav(o)); if (o.kind === 'c') { const n = note(o), e = $('.note', c); if ((e ? e.textContent : '') !== n) c.outerHTML = coCard(o); } }); }
 function refresh() { if (LIVE[S.tab]) fillTab(S.tab); else syncCards(S.tab); }
-let lastMin = -1; function tick(force) { const m = vegas().min; if (m !== lastMin || force) { lastMin = m; if ((S.tab === 'today' || S.tab === 'plan') && !stack.length) fillTab(S.tab); if (LM.active()) LM.draw(); } }
+let lastMin = -1; function tick(force) { const m = vegas().min; if (m !== lastMin || force) { lastMin = m; if (S.tab === 'plan' && !stack.length) fillTab(S.tab); if (LM.active()) LM.draw(); } }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.fav) return toggleFav(d.fav); if (d.map) return goMap(BY.get(d.map), d.venue); if (d.open) return openDetail(d.open); if (d.tab) return setTab(d.tab);
+  if (d.topic) { const a = S.fe.topic, i = a.indexOf(d.topic); i < 0 ? a.push(d.topic) : a.splice(i, 1); $('#v-events').scrollTop = 0; evList(); return chrome(); }
   if (d.place) return placeSheet(d.place); if (d.gosheet) return goSheet(d.gosheet);
   if (d.pin) { const g = LM.mk.get(d.pin).g; return g.length > 1 ? LM.fit(g) : placeSheet(d.pin); }
   if (d.lm) { if (d.lm === 'ask') return LM.ask(); if (d.lm === 'retry') { LM.fail = ''; return LM.init(); } if (d.lm === 'all') return LM.fit(PLACES); if (d.lm === 'head') return LM.head(); LM.follow = true; LM.btns(); return LM.centre(true); }
@@ -1176,24 +1163,23 @@ document.addEventListener('click', e => {
   if (d.seg) {
     const [k, v] = d.seg.split(':'), s = b.parentNode; $$('button', s).forEach((x, i) => { x.setAttribute('aria-pressed', x === b); if (x === b) s.style.setProperty('--i', i); });
     const later = f => calm.matches ? f() : requestAnimationFrame(() => requestAnimationFrame(f));
-    if (k === 'day') { S.day = +v; $('#v-today').scrollTop = 0; later(() => paintToday()); } if (k === 'pday') { S.pday = +v; $('#v-plan').scrollTop = 0; later(() => fillTab('plan')); } if (k === 'scope') { S.scope = v; $('#v-today').scrollTop = 0; later(() => paintToday()); }
-    if (k === 'ev') { S.ev = v; $('#v-events').scrollTop = 0; later(() => { evList(); chrome(); }); } if (k === 'co') { S.co = v; $('#v-companies').scrollTop = 0; later(() => { coList(); chrome(); }); }
+    if (k === 'day') { S.day = +v; $('#v-events').scrollTop = 0; later(() => { evList(); chrome(); }); } if (k === 'pday') { S.pday = +v; $('#v-plan').scrollTop = 0; later(() => fillTab('plan')); }
+    if (k === 'co') { S.co = v; $('#v-companies').scrollTop = 0; later(() => { coList(); chrome(); }); }
     if (k === 'mm') { S.mm = v; $('#v-map').scrollTop = 0; return LM.sync(); }
     if (k === 'map') { S.map = v; S.target = null; renderMap(); } if (k === 'side') { S.side = v; renderMap(); } if (k === 'by') { S.savedBy = v; later(() => fillTab('saved')); } return;
   }
   switch (d.act) {
     case 'search': return openSearch(); case 'filter': return filterSheet(); case 'about': return aboutSheet(); case 'copy': return copySheet(); case 'plan-copy': return copySheet(planText()); case 'plan-fav': { const a = planRefs(curPlan()).filter(o => !isFav(o)); a.forEach(o => { store.fav[o.ref] = 1; }); save(); fillTab('plan'); return toast(`已收藏 ${a.length} 项`, '撤销', () => { a.forEach(o => { delete store.fav[o.ref]; }); save(); refresh(); }); }
     case 'untarget': S.target = null; return renderMap();
+    case 'evkey': S.ev = S.ev === 'key' ? 'all' : 'key'; $('#v-events').scrollTop = 0; evList(); return chrome();
     case 'cn': { const c = S.fc.country; S.fc.country = c.length === 1 && c[0] === '中国' ? [] : ['中国']; $('#v-companies').scrollTop = 0; coList(); return chrome(); }
     case 'clear-e': Object.keys(S.fe).forEach(k => { S.fe[k] = []; }); evList(); return chrome(); case 'clear-c': Object.keys(S.fc).forEach(k => { S.fc[k] = []; }); coList(); return chrome();
   }
 });
-function paintToday() { fillTab('today'); }
-document.addEventListener('toggle', e => { if (e.target.id === 'past') S.past = e.target.open; }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) { const l = stack[stack.length - 1]; if (l.map) { MV.full(false); drop(l); } else l.close(); } });
 document.addEventListener('touchstart', () => {}, { passive: true }); // 让 iOS 的 :active 按下即响应
 addEventListener('resize', ro);
-chrome(); ro(); setTab('today'); setInterval(tick, 10000);
+chrome(); ro(); setTab('plan'); setInterval(tick, 10000);
 window.__book = { EV, CO, KEYCO, D, search, answer, vegas, MV, S, locate, openDetail, evBody, coBody, evItems, coItems, stack, BY, PLAN, planText, LM, PLACES, placeFor, placesOf, metres, walk, goURL }; // 供自动核对使用
 })();
 </script>
