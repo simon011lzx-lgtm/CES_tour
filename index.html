@@ -109,7 +109,6 @@ summary::-webkit-details-marker{display:none}
 summary svg{transition:transform .2s ease-out;width:1.25rem;height:1.25rem}
 details[open]>summary svg{transform:rotate(90deg)}
 .foot{color:var(--ink2);font-size:.9375rem;text-align:center;padding:1.25rem 0 .5rem;line-height:1.5}
-.off:not(:empty){display:block;color:var(--live)}
 .foot button{display:flex;margin:0 auto;min-height:2.75rem;padding:0 1rem;align-items:center;font-weight:600;color:var(--ink)}
 .empty{text-align:center;color:var(--ink2);padding:2.5rem 1rem;font-size:1rem}
 .empty b{display:block;color:var(--ink);font-size:1.125rem;margin-bottom:.25rem}
@@ -442,14 +441,9 @@ let toastT; function toast(msg, act, fn) {
   t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), act ? 4500 : 2400);
 }
 
-// ============ 离线（只在上传到网址后启用；直接打开文件时本来就能断网用） ============
-let off = ''; const HOSTED = /^http/.test(location.protocol) && !!document.querySelector('meta[name=hosted]');
-const offText = () => off === 'ok' ? '已存到手机，断网也能打开' : off === 'wait' ? '正在存到手机，请先别断网…' : off === 'no' ? '没能存到手机，断网时可能打不开' : '';
-function setOff(s) { off = s; $$('.off').forEach(x => { x.textContent = offText(); }); }
-if (HOSTED) {
-  if ('serviceWorker' in navigator) { off = 'wait'; navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setOff('ok')).catch(() => setOff('no')); } else off = 'no';
-  try { navigator.storage.persist().catch(() => {}); } catch (e) {}
-}
+// ============ 上传到网址后的设置 ============
+const HOSTED = /^http/.test(location.protocol) && !!document.querySelector('meta[name=hosted]');
+if (HOSTED) { try { navigator.storage.persist().catch(() => {}); } catch (e) {} } // 请浏览器尽量别清掉收藏
 const WX = HOSTED && /MicroMessenger/i.test(navigator.userAgent);
 
 // ============ 卡片 ============
@@ -476,7 +470,7 @@ ${c.key ? `<span class="t3">${esc(c.desc)}</span>` : c.ind !== '名录未填' ? 
 ${c.key ? `<span class="tags">${tag(c.cat, CATC[c.cat])}${priTag(c.pri)}</span>` : ''}${n ? `<span class="note">${esc(n)}</span>` : ''}</button>${star(c)}</article>`;
 }
 const card = o => o.kind === 'e' ? evCard(o, { day: 1 }) : coCard(o);
-const foot = () => `<div class="foot">${esc(FOOT)}<span class="off">${offText()}</span><button data-act="about">数据说明</button></div>`;
+const foot = () => `<div class="foot">${esc(FOOT)}<button data-act="about">数据说明</button></div>`;
 const seg = (name, items, cur) => `<div class="seg" style="--n:${items.length};--i:${Math.max(0, items.findIndex(i => i[0] === cur))}"><i></i>${items.map(i => `<button data-seg="${name}:${i[0]}" aria-pressed="${i[0] === cur}">${esc(i[1])}</button>`).join('')}</div>`;
 const empty = (a, b) => `<div class="empty"><b>${a}</b>${b || ''}</div>`;
 
@@ -489,7 +483,7 @@ const TABS = [['today', '今天'], ['events', '活动'], ['companies', '公司']
 function vToday() {
   const n = vegas(), ld = liveDay(), live = ld === S.day, d = D.days[S.day], hours = HOURS.find(h => d.label.indexOf(h[0]) === 0);
   const pool = EV.filter(e => e.day === S.day && (S.scope === 'pri' ? e.pri === '优先' : S.scope === 'key' ? e.key : isFav(e)));
-  let h = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住，断网也可能打不开。</span></div>` : ''}<div class="head"><h1>今天</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('day', D.days.map((x, i) => [String(i), x.label]), String(S.day))}</div>
+  let h = `${WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里收藏可能存不住。</span></div>` : ''}<div class="head"><h1>今天</h1><small>拉斯维加斯 ${n.m}/${n.d} ${hm(n.min)}</small></div><div class="stick">${seg('day', D.days.map((x, i) => [String(i), x.label]), String(S.day))}</div>
 <div class="count hours"><span>展馆开放</span><b>${hours ? esc(hours[1]) : ''}</b></div>${hours && hours[2] ? `<p class="sub">${esc(hours[2])}</p>` : ''}
 ${seg('scope', [['pri', '优先'], ['plan', '行程'], ['key', '全部重点'], ['fav', '收藏']], S.scope)}`;
   if (S.scope === 'plan') return h + vPlan(live, n.min) + foot();
