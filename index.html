@@ -130,7 +130,7 @@ details[open]>summary svg{transform:rotate(90deg)}
 .filterbtn{font-weight:600}
 .filterbtn b{background:var(--solid);color:var(--onsolid);font-size:.8125rem;min-width:1.375rem;height:1.375rem;line-height:1.375rem;text-align:center;border-radius:.6875rem;padding:0 .3rem}
 .searchbtn:active,.filterbtn:active,.chip:active,.btn:active,.mapctl button:active{transform:scale(.96)}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr)}
 .tabs button{min-height:3.25rem;display:grid;justify-items:center;align-content:center;gap:.0625rem;color:var(--ink2);font-size:.75rem;font-weight:500;letter-spacing:.02em;transition:transform .12s ease-out}
 .tabs button:active{transform:scale(.93)}
 .tabs button[aria-current=page]{color:var(--ink);font-weight:700}
@@ -349,7 +349,7 @@ strong{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .pk.dn{transform:scale(.98)!important}.seg button.dn{transform:scale(.96)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ghosts{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
-#v-pick .lead{margin:.25rem 0 .25rem;color:var(--ink2);font-size:1rem}
+#v-pick .lead,#v-alt .lead{margin:.25rem 0 .25rem;color:var(--ink2);font-size:1rem}
 .pf{margin:.375rem 0 0}.mid{text-align:center;margin-top:.5rem}
 .more{width:100%;margin-top:1.25rem;color:var(--acc)}.more svg{width:1.125rem;height:1.125rem}
 .pk{position:relative;background:var(--card);border-radius:1.125rem;margin-bottom:.625rem}
@@ -369,14 +369,14 @@ strong{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 .fly{position:absolute;left:0;top:0;width:9.5rem;height:4rem;border-radius:.875rem;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(10,20,40,.28);padding:.5rem .75rem;display:grid;align-content:center;gap:.3125rem;will-change:transform}
 .fly b{font-size:.875rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fly i{height:.3125rem;border-radius:3px;background:var(--fill2)}.fly i:last-child{width:60%;background:var(--acc)}
 /* 底部导航 */
-.tabs{position:relative;padding:0 .25rem}.tabs button{position:relative;z-index:1;font-size:.8125rem;letter-spacing:0;white-space:nowrap}
-.tabs .pill{position:absolute;z-index:0;left:.25rem;top:.1875rem;bottom:.1875rem;width:calc((100% - .5rem)/5)}.tabs .pill::before{content:"";position:absolute;inset:0 .1875rem;border-radius:1rem;background:var(--fill)}
+.tabs{position:relative;padding:0 .25rem}.tabs button{position:relative;z-index:1;font-size:min(.8125rem,3.4vw);letter-spacing:0;white-space:nowrap}
+.tabs .pill{position:absolute;z-index:0;left:.25rem;top:.1875rem;bottom:.1875rem;width:calc((100% - .5rem)/6)}.tabs .pill::before{content:"";position:absolute;inset:0 .1875rem;border-radius:1rem;background:var(--fill)}
 .ti{position:relative;display:block}.tabs button[aria-current=page][data-tab=saved] svg{fill:none}
 .bdg{position:absolute;left:calc(100% - .5rem);top:-.25rem;min-width:1.1875rem;height:1.1875rem;border-radius:.625rem;padding:0 .3125rem;background:var(--acc);color:var(--onacc);font-size:.8125rem;line-height:1.1875rem;font-weight:700;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums}.bdg b{display:block}
 /* 左右两页 */
-#v-all,#v-pick{padding:0;overflow:hidden}
+#v-all,#v-pick,#v-alt{padding:0;overflow:hidden}
 .ahead{position:absolute;z-index:8;left:0;right:0;top:0;padding:calc(var(--sat) + .5rem) 1rem .375rem;background:var(--bg)}
-#sideseg i,#pickseg i{transition:none}#sideseg button,#pickseg button{font-size:1.0625rem}
+#sideseg i,#pickseg i,#altseg i{transition:none}#sideseg button,#pickseg button,#altseg button{font-size:1.0625rem}
 .pager{position:absolute;inset:0;overflow:hidden;--ah:calc(var(--sat) + 4rem)}
 .track{display:flex;height:100%;will-change:transform}
 .pane{flex:none;width:100%;height:100%;overflow:hidden auto;padding:var(--ah) 1rem calc(var(--chromeh,9rem) + 1rem);touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;user-select:none;-webkit-user-select:none}
@@ -422,6 +422,7 @@ strong{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 <div id="app">
   <main id="views">
     <section class="view" id="v-pick" aria-label="值得去"></section>
+    <section class="view" id="v-alt" aria-label="备选"></section>
     <section class="view" id="v-all" aria-label="公司和活动"></section>
     <section class="view" id="v-saved" aria-label="我的清单"></section>
     <section class="view" id="v-plan" aria-label="推荐行程"></section>
@@ -442,6 +443,7 @@ strong{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
 <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
 <symbol id="i-plan" viewBox="0 0 24 24"><circle cx="6.5" cy="6" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M8.500 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.500"/></symbol>
 <symbol id="i-pick" viewBox="0 0 24 24"><path d="M12 4.200l2.350 4.900 5.350.700-3.900 3.750.950 5.300L12 16.300l-4.750 2.550.950-5.300L4.300 9.800l5.350-.7L12 4.200Z"/></symbol>
+<symbol id="i-alt" viewBox="0 0 24 24"><rect x="4.500" y="10.500" width="15" height="9" rx="2"/><path d="M6.500 7.250h11M8.500 4h7"/></symbol>
 <symbol id="i-all" viewBox="0 0 24 24"><path d="M5 20V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V20M15 10h2a2 2 0 0 1 2 2V20M3 20h18M8.500 9h3M8.500 12.500h3M8.500 16h3"/></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 5 4 7v12l5-2 6 2 5-2V5l-5 2-6-2ZM9 5v12M15 7v12"/></symbol>
 <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 19.500V13a3.500 3.500 0 0 1 3.500-3.500H19M14.500 5l4.500 4.500-4.500 4.500"/></symbol>
@@ -933,8 +935,8 @@ const seg = (name, items, cur) => `<div class="seg" style="--n:${items.length};-
 const empty = (a, b) => `<div class="empty"><b>${a}</b>${b || ''}</div>`;
 
 // ============ 状态 ============
-const S = { tab: 'pick', pk: 'c', pf: '', side2: 'c', cm: 'sel', eday: -1, cn: false, lv: { c: 0, e: 0 }, cat: { c: '', e: '' }, pday: Math.max(0, liveDay()), mm: 'live', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null };
-const TABS = [['pick', '值得去'], ['all', '公司/活动'], ['saved', '我的清单'], ['plan', '推荐行程'], ['map', '地图']];
+const S = { tab: 'pick', pk: 'c', pf: '', ak: 'c', af: '', side2: 'c', cm: 'sel', eday: -1, cn: false, lv: { c: 0, e: 0 }, cat: { c: '', e: '' }, pday: Math.max(0, liveDay()), mm: 'live', map: 'lvcc', side: 'e', savedBy: 'day', q: '', target: null };
+const TABS = [['pick', '值得去'], ['alt', '备选'], ['all', '公司/活动'], ['saved', '我的清单'], ['plan', '推荐行程'], ['map', '地图']];
 
 // ============ 建议行程 ============
 const T2 = s => { const a = s.split(':'); return +a[0] * 60 + +a[1]; };
@@ -1175,7 +1177,6 @@ const venueSort = (a, b) => a[0].localeCompare(b[0], 'zh-CN');
 // ============ 级别：值得去 / 备选（来自 picks.json） ============
 const TRACKS = PK.ctab, THEMES = PK.etab;
 const CSEL = Object.keys(PK.c).map(id => CO.find(c => c.id === id)).sort((a, b) => a.po - b.po);
-const TOPE = EV.filter(e => e.lv === 1), TOPC = CSEL.filter(c => c.lv === 1);
 const isMed = o => /医疗/.test(o.track);
 const shortV = v => v.replace(/^LVCC /, '').replace('Venetian Expo ', 'Venetian ');
 
@@ -1237,7 +1238,7 @@ const want = (o, big) => `<button class="want ${big ? 'big' : ''} ${isFav(o) ? '
 function bigCard(o) {
   const ev = o.kind === 'e';
   return `<article class="pk" data-k="${esc(o.ref)}"><button class="main" data-open="${esc(o.ref)}">${ev ? `<span class="when"><b>${hm(o.s)}</b>–${hm(o.e)}</span>` : `<span class="k">${esc(o.sub)}</span>`}
-<span class="t1">${esc(ev ? o.zh : o.title)}</span><span class="t3">${esc(o.what)}</span><span class="why"><b>看点</b>${esc(o.see)}</span>
+<span class="t1">${esc(ev ? o.zh : o.title)}</span><span class="t3">${esc(o.what)}</span><span class="why"><b>${o.see || ev ? '看点' : '判断'}</b>${esc(o.see || o.x[5])}</span>
 <span class="loc">${ev ? esc([o.venue, o.room].filter(Boolean).join(' · ')) : placeLine(o)}</span>${o.cond || o.paid ? `<span class="tags">${condTag(o.cond)}${paidTag(o)}</span>` : ''}</button>${want(o, 1)}</article>`;
 }
 function rowCard(o) {
@@ -1245,21 +1246,23 @@ function rowCard(o) {
   return `<div class="rw" data-k="${esc(o.ref)}"><button class="main" data-open="${esc(o.ref)}">${ev ? `<span class="when">${S.eday < 0 ? esc(D.days[o.day].label) + ' ' : ''}<b>${hm(o.s)}</b>–${hm(o.e)}</span>` : ''}<span class="t1">${esc(ev ? o.zh : o.title)}${o.lv === 1 ? '<em class="top">值得去</em>' : ''}</span>${d ? `<span class="t2">${esc(d)}</span>` : ''}<span class="loc">${ev ? esc([o.venue, o.room.split(',')[0]].filter(Boolean).join(' · ')) : placeLine(o)}</span></button>${want(o)}</div>`;
 }
 
-// ============ 值得去 ============
-const pickOk = o => !S.pf || (S.pf === 'med') === isMed(o), UN = { c: '家公司', e: '场活动' };
-const pickMore = w => (w === 'c' ? CSEL : EV).filter(o => o.lv === 2).length;
-function vPick() {
+// ============ 值得去、备选：同一套排版 ============
+const PV = { pick: { lv: 1, name: '值得去', pre: '#k-', seg: 'pickseg', side: 'pk', f: 'pf' }, alt: { lv: 2, name: '备选', pre: '#a-', seg: 'altseg', side: 'ak', f: 'af' } };
+const lvList = (w, v) => (w === 'c' ? CSEL : EV).filter(o => o.lv === v), ofPick = v => v === 1 ? '值得去的' : '备选';
+const UN = { c: '家公司', e: '场活动' };
+function vPick(t) {
+  const P = PV[t], more = w => P.lv === 1 ? ['看更多备选', `备选还有 ${lvList(w, 2).length} ${UN[w]}`] : w === 'c' ? ['查全部参展公司', `名录共 ${nf(CO.length)} 家`] : ['看两天全部活动', `官方日程共 ${EV.length} 场`];
   const wx = WX ? `<div class="alert" style="margin-top:0">${ico('warn')}<span><b>请用 Safari 打开</b><br>点右上角“···”，选“在 Safari 中打开”。在微信里选好的清单可能存不住。</span></div>` : '';
-  const pane = w => `<div class="pane" id="k-${w}" aria-label="值得去的${w === 'c' ? '公司' : '活动'}">${wx}<p class="lead">想去的点一下，会存进“我的清单”。</p><div class="row pf"><button class="chip" data-pf="tech">科技</button><button class="chip" data-pf="med">医疗</button></div><div class="count"></div><div class="plist"></div>
-<button class="btn more" data-more="${w}">看更多备选${ico('chev')}</button><p class="sub mid">备选还有 ${pickMore(w)} ${UN[w]}</p>${foot()}</div>`;
-  return `<h1 class="vh">值得去</h1><div class="ahead"><div class="seg" id="pickseg" style="--n:2;--i:0"><i></i><button data-pside="c">公司 <small>${TOPC.length}</small></button><button data-pside="e">活动 <small>${TOPE.length}</small></button></div></div><div class="pager"><div class="track">${pane('c')}${pane('e')}</div></div>`;
+  const pane = w => `<div class="pane" id="${P.pre.slice(1) + w}" aria-label="${ofPick(P.lv)}${w === 'c' ? '公司' : '活动'}">${wx}<p class="lead">想去的点一下，会存进“我的清单”。</p><div class="row pf"><button class="chip" data-pf="tech">科技</button><button class="chip" data-pf="med">医疗</button></div><div class="count"></div><div class="plist"></div>
+<button class="btn more" data-more="${w}">${more(w)[0]}${ico('chev')}</button><p class="sub mid">${more(w)[1]}</p>${foot()}</div>`;
+  return `<h1 class="vh">${P.name}</h1><div class="ahead"><div class="seg" id="${P.seg}" style="--n:2;--i:0"><i></i><button data-pside="c">公司 <small>${lvList('c', P.lv).length}</small></button><button data-pside="e">活动 <small>${lvList('e', P.lv).length}</small></button></div></div><div class="pager"><div class="track">${pane('c')}${pane('e')}</div></div>`;
 }
-function pickList(w, first) {
-  const p = $('#k-' + w), a = (w === 'c' ? TOPC : TOPE).filter(pickOk), g = new Map(); a.forEach(x => { const k = w === 'c' ? x.track : D.days[x.day].label; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
-  $$('.pf .chip', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === S.pf)); const clr = '<button data-pf="">清除筛选</button>';
-  $('.count', p).innerHTML = S.pf ? `<span>${a.length} ${UN[w]} · ${S.pf === 'med' ? '医疗' : '科技'}</span>${a.length ? clr : ''}` : ''; $('.count', p).hidden = !S.pf;
-  const draw = () => { $('.plist', p).innerHTML = Array.from(g).map(([k, x]) => `<h2 class="sec" data-k="h:${esc(k)}">${esc(k)} <small>${x.length} ${UN[w]}</small></h2>` + x.map(bigCard).join('')).join('') || empty(`值得去的${w === 'c' ? '公司' : '活动'}里没有${S.pf === 'med' ? '医疗' : '科技'}类`, '<button class="btn" style="margin:1rem auto 0;max-width:12rem" data-pf="">清除筛选</button>'); };
-  if (first || w !== S.pk) draw(); else flip(p, $('.plist', p), draw);
+function pickList(t, w, first) {
+  const P = PV[t], F = S[P.f], p = $(P.pre + w), a = lvList(w, P.lv).filter(o => !F || (F === 'med') === isMed(o)), g = new Map(); a.forEach(x => { const k = w === 'c' ? x.track : D.days[x.day].label; if (!g.has(k)) g.set(k, []); g.get(k).push(x); });
+  $$('.pf .chip', p).forEach(b => b.setAttribute('aria-pressed', b.dataset.pf === F)); const clr = '<button data-pf="">清除筛选</button>';
+  $('.count', p).innerHTML = F ? `<span>${a.length} ${UN[w]} · ${F === 'med' ? '医疗' : '科技'}</span>${a.length ? clr : ''}` : ''; $('.count', p).hidden = !F;
+  const draw = () => { $('.plist', p).innerHTML = Array.from(g).map(([k, x]) => `<h2 class="sec" data-k="h:${esc(k)}">${esc(k)} <small>${x.length} ${UN[w]}</small></h2>` + x.map(bigCard).join('')).join('') || empty(`${ofPick(P.lv)}${w === 'c' ? '公司' : '活动'}里没有${F === 'med' ? '医疗' : '科技'}类`, '<button class="btn" style="margin:1rem auto 0;max-width:12rem" data-pf="">清除筛选</button>'); };
+  if (first || w !== S[P.side]) draw(); else flip(p, $('.plist', p), draw);
 }
 let greeted = false;
 function greet() { // 只在打开网页时出现一次
@@ -1359,12 +1362,13 @@ const pager = (view, pre, segId, key) => ({
   jump(w) { S[key] = w; this.mark(); this.sp.set(w === 'e' ? -this.w : 0); this.rest(); },
   size() { if (!this.sp) return; const w = this.el.clientWidth; if (w && w !== this.w) { this.w = w; this.sp.set(S[key] === 'e' ? -w : 0); this.rest(); } }
 });
-const PG = pager('#v-all', '#p-', '#sideseg', 'side2'), KP = pager('#v-pick', '#k-', '#pickseg', 'pk');
-addEventListener('resize', () => { PG.size(); KP.size(); });
+const PG = pager('#v-all', '#p-', '#sideseg', 'side2'), KP = pager('#v-pick', '#k-', '#pickseg', 'pk'), AP = pager('#v-alt', '#a-', '#altseg', 'ak');
+const paneOf = t => t === 'all' ? '#p-' + S.side2 : PV[t] ? PV[t].pre + S[PV[t].side] : '#v-' + t; // 当前正在看的那一栏
+addEventListener('resize', () => { PG.size(); KP.size(); AP.size(); });
 
 // ============ 详情：从被点的卡片长出来，关闭时缩回去 ============
 function srcOf(ref) { // 原来那张卡片，必须还在屏幕上
-  const top = stack[stack.length - 1], root = top && top.el ? top.el : S.tab === 'all' ? $('#p-' + S.side2) : S.tab === 'pick' ? $('#k-' + S.pk) : $('#v-' + S.tab), H = innerHeight - (top && top.el ? 0 : $('#chrome').offsetHeight);
+  const top = stack[stack.length - 1], root = top && top.el ? top.el : $(paneOf(S.tab)), H = innerHeight - (top && top.el ? 0 : $('#chrome').offsetHeight);
   const b = $$('[data-open]', root).find(x => x.dataset.open === ref); if (!b) return null; const el = b.closest('.pk,.rw,.card:not(.booths)') || b, r = el.getBoundingClientRect(); return r.height && r.top > -r.height * .5 && r.bottom < H + r.height * .6 ? el : null;
 }
 function openMorph(o) {
@@ -1421,14 +1425,14 @@ function openMorph(o) {
 // ============ 新按钮 ============
 function newClick(b, d) {
   if (d.side) { PG.tap(d.side); return true; }
-  if (d.pside) { KP.tap(d.pside); return true; }
-  if ('pf' in d) { S.pf = S.pf === d.pf ? '' : d.pf; pickList('c'); pickList('e'); return true; }
+  if (d.pside) { (S.tab === 'alt' ? AP : KP).tap(d.pside); return true; }
+  if ('pf' in d) { const t = S.tab, f = PV[t].f; S[f] = S[f] === d.pf ? '' : d.pf; pickList(t, 'c'); pickList(t, 'e'); return true; }
   if (d.lv) { const w = d.lv[0], v = +d.lv.slice(2); S.lv[w] = S.lv[w] === v ? 0 : v; paneList(w); return true; }
   if ('cn' in d) { S.cn = !S.cn; paneList('c'); return true; }
   if (d.gc) { const w = d.gc[0], v = d.gc.slice(2); S.cat[w] = S.cat[w] === v ? '' : v; paneList(w); return true; }
   if (d.clr) { const w = d.clr; S.lv[w] = 0; S.cat[w] = ''; if (w === 'c') S.cn = false; paneList(w); return true; }
   if (d.grp) { toggleGrp(d.grp); return true; }
-  if (d.more) { const w = d.more; setTab('all'); S.lv[w] = 2; S.cat[w] = ''; if (w === 'c') { S.cm = 'sel'; S.cn = false; } else S.eday = -1; $(`#p-${w} .ptop`).innerHTML = paneTop(w); $('#p-' + w).scrollTop = 0; paneList(w, 1); PG.jump(w); return true; }
+  if (d.more) { const w = d.more; if (S.tab === 'pick') { setTab('alt'); S.af = ''; pickList('alt', 'c', 1); pickList('alt', 'e', 1); $('#a-' + w).scrollTop = 0; AP.jump(w); return true; } setTab('all'); S.lv[w] = 0; S.cat[w] = ''; if (w === 'c') { S.cm = 'all'; S.cn = false; } else S.eday = -1; $(`#p-${w} .ptop`).innerHTML = paneTop(w); $('#p-' + w).scrollTop = 0; paneList(w, 1); PG.jump(w); return true; }
   return false;
 }
 // 底部选中底块
@@ -1840,15 +1844,15 @@ const done = {}, LIVE = { plan: vPlan, saved: vSaved }; // 每次打开都重画
 function fillTab(t) {
   const v = $('#v-' + t), y = v.scrollTop;
   if (LIVE[t]) v.innerHTML = LIVE[t]();
-  else if (!done[t]) { v.innerHTML = t === 'pick' ? vPick() : t === 'all' ? vAll() : vMap(); if (t === 'pick') { pickList('c', 1); pickList('e', 1); KP.init(); } if (t === 'all') { paneList('c', 1); paneList('e', 1); PG.init(); ['c', 'e'].forEach(w => $('#p-' + w).addEventListener('scroll', () => moreRows($('#p-' + w), w), { passive: true })); } if (t === 'map') { modeSeg(); renderMap(); } }
+  else if (!done[t]) { v.innerHTML = PV[t] ? vPick(t) : t === 'all' ? vAll() : vMap(); if (PV[t]) { pickList(t, 'c', 1); pickList(t, 'e', 1); (t === 'alt' ? AP : KP).init(); } if (t === 'all') { paneList('c', 1); paneList('e', 1); PG.init(); ['c', 'e'].forEach(w => $('#p-' + w).addEventListener('scroll', () => moreRows($('#p-' + w), w), { passive: true })); } if (t === 'map') { modeSeg(); renderMap(); } }
   done[t] = 1; if (LIVE[t]) v.scrollTop = y;
 }
 function setTab(t) {
-  if (S.tab === t && done[t]) { $(t === 'all' ? '#p-' + S.side2 : t === 'pick' ? '#k-' + S.pk : '#v-' + t).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; }
+  if (S.tab === t && done[t]) { $(paneOf(t)).scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; }
   const ix = x => TABS.findIndex(y => y[0] === x), a = ix(S.tab), b = ix(t), first = !done.any; done.any = 1; if (vsp.raf) vsp.set(0);
-  S.tab = t; $$('.view').forEach(v => { v.classList.toggle('on', v.id === 'v-' + t); v.inert = v.id !== 'v-' + t; }); fillTab(t); PG.size(); KP.size(); chrome();
+  S.tab = t; $$('.view').forEach(v => { v.classList.toggle('on', v.id === 'v-' + t); v.inert = v.id !== 'v-' + t; }); fillTab(t); PG.size(); KP.size(); AP.size(); chrome();
   if (first) { pill.set(b); greet(); } else { pill.go(b, { eps: .002, response: .35 }); if (calm.matches) $('#v-' + t).animate([{ opacity: 0 }, { opacity: 1 }], 160); else { vsp.x = b > a ? 16 : -16; vsp.v = 0; vsp.on(vsp.x); vsp.go(0, { response: .34 }); } }
-  if (t === 'pick' || t === 'all') syncCards(t); LM.sync();
+  if (PV[t] || t === 'all') syncCards(t); LM.sync();
 }
 function syncCards(t) { $$('#v-' + t + ' [data-fav]').forEach(b => { const on = !!store.fav[b.dataset.fav]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 function refresh() { if (LIVE[S.tab]) fillTab(S.tab); else syncCards(S.tab); }
@@ -1877,8 +1881,8 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) { const l = stack[stack.length - 1]; if (l.map) { MV.full(false); drop(l); } else l.close(); } });
 document.addEventListener('touchstart', () => {}, { passive: true }); // 让 iOS 的 :active 按下即响应
 addEventListener('resize', ro);
-chrome(); ro(); setTab('pick'); setInterval(tick, 10000);
-window.__book = { EV, CO, D, search, answer, vegas, MV, S, locate, openDetail, evBody, coBody, PK, PG, KP, flights, store, setTab, toggleGrp, paneList, stack, BY, PLAN, planText, optsOf, travel, evAt, tight, sortOut, clashGroups, decide, buildPlan, startPlan, setMe, setPv, curSet, me: () => ME, raw: () => MEraw, LM, PLACES, placeFor, placesOf, metres, walk, goURL }; // 供自动核对使用
+chrome(); ro(); setTab('pick'); setTimeout(() => { if (!done.alt) fillTab('alt'); }, 1000); setInterval(tick, 10000); // 备选卡片多，提前画好
+window.__book = { EV, CO, D, search, answer, vegas, MV, S, locate, openDetail, evBody, coBody, PK, PG, KP, AP, flights, store, setTab, toggleGrp, paneList, stack, BY, PLAN, planText, optsOf, travel, evAt, tight, sortOut, clashGroups, decide, buildPlan, startPlan, setMe, setPv, curSet, me: () => ME, raw: () => MEraw, LM, PLACES, placeFor, placesOf, metres, walk, goURL }; // 供自动核对使用
 })();
 </script>
 </body>
